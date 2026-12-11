@@ -1,0 +1,13 @@
+flowchart TB
+  classDef std fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef lab fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef ok fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef warn fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+
+  A["NIST publishes FIPS 140-3<br/>(earlier: FIPS 140-2)<br/>security requirements for a cryptographic MODULE"]:::std
+  A --> B["A vendor builds a crypto module<br/>(for example a library such as OpenSSL, or the kernel crypto API)<br/>and submits it to an accredited test lab"]:::lab
+  B --> C["The lab tests it:<br/>approved algorithms, self-tests, key handling, roles, physical or software security"]:::lab
+  C --> D["NIST and the Canadian CCCS validate it<br/>under the CMVP: the module gets a CERTIFICATE NUMBER<br/>for a specific version and platform"]:::ok
+  D --> E["An operating system or product uses that validated module<br/>and runs it in its APPROVED (FIPS) MODE"]:::ok
+  E --> F["Effects in FIPS mode:<br/>only approved algorithms and key sizes,<br/>self-tests at start-up,<br/>non-approved ones (MD5 for security, RC4, DES ...) are refused"]:::warn
+  E --> G["Who requires it:<br/>US federal agencies, FedRAMP, contractors,<br/>defence, finance and healthcare programmes"]:::std
