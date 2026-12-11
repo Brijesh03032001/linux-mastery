@@ -1,0 +1,26 @@
+flowchart LR
+  classDef sys fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef app fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef bundle fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef note fill:#f4f4f4,stroke:#9a9a9a,color:#333
+
+  subgraph TRAD["DEB / RPM: apps share the system's libraries"]
+    direction TB
+    T1["app A"]:::app --> TL["System libraries<br/>one copy, managed by the distro:<br/>libc, libssl, libgtk ..."]:::sys
+    T2["app B"]:::app --> TL
+    T3["Installed by root. Files spread over /usr, /etc, /var.<br/>Dependencies resolved by apt or dnf."]:::note
+  end
+
+  subgraph SNAP["SNAP: each app is one read-only image with its own dependencies"]
+    direction TB
+    S1["app A + its libraries<br/>(one .snap, SquashFS,<br/>mounted at /snap/appA/rev)"]:::bundle
+    S2["app B + its libraries<br/>(another .snap)"]:::bundle
+    S3["snapd daemon. Confinement: AppArmor, seccomp, cgroups.<br/>Auto-updates from the Snap Store, with rollback."]:::note
+  end
+
+  subgraph FLAT["FLATPAK: app + a shared runtime, in a sandbox"]
+    direction TB
+    F1["app A"]:::bundle --> FR["Runtime<br/>(for example the Freedesktop or GNOME runtime)<br/>shared by many apps"]:::sys
+    F2["app B"]:::bundle --> FR
+    F3["Sandbox: bubblewrap. File and device access through portals.<br/>Storage: OSTree, deduplicated. Source: Flathub or any remote."]:::note
+  end
