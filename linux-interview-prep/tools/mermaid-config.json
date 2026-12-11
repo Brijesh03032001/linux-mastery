@@ -1,0 +1,6 @@
+{
+  "theme": "default",
+  "themeVariables": { "fontSize": "16px", "fontFamily": "Helvetica, Arial, sans-serif" },
+  "flowchart": { "curve": "basis", "padding": 12 },
+  "sequence": { "mirrorActors": false, "messageMargin": 40 }
+}
