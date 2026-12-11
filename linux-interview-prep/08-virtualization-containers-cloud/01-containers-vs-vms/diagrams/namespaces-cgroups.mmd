@@ -1,0 +1,20 @@
+flowchart LR
+  classDef ns fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef cg fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef sec fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef c fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+
+  C(["A container is NOT a kernel object.<br/>It is an ordinary process, wrapped in three kinds of kernel features."]):::c
+  C --> N["NAMESPACES: what the process can SEE"]:::ns
+  C --> G["CGROUPS: how much it can USE"]:::cg
+  C --> S["SECURITY: what it is ALLOWED to do"]:::sec
+  N --> N1["pid: its own process numbering, its init is PID 1"]:::ns
+  N --> N2["net: its own network interfaces, IP, ports"]:::ns
+  N --> N3["mnt: its own filesystem view (image layers)"]:::ns
+  N --> N4["uts, ipc, user, cgroup, time: hostname, shared memory, user ids ..."]:::ns
+  G --> G1["CPU limit and shares"]:::cg
+  G --> G2["Memory limit (over it: OOM kill)"]:::cg
+  G --> G3["I/O and process-count limits"]:::cg
+  S --> S1["Capabilities: dropped privileges"]:::sec
+  S --> S2["seccomp: filter allowed system calls"]:::sec
+  S --> S3["AppArmor or SELinux: mandatory access rules"]:::sec
