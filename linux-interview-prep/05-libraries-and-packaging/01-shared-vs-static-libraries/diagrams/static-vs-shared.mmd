@@ -1,0 +1,18 @@
+flowchart LR
+  classDef app fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef lib fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef ram fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+
+  subgraph ST["STATIC: the library is copied INTO each program at build time"]
+    direction TB
+    A1["app-one<br/>(10 MB)<br/>contains its own copy of libssl"]:::app
+    A2["app-two<br/>(12 MB)<br/>contains its own copy of libssl"]:::app
+    A3["Fix a bug in libssl:<br/>rebuild and redeploy BOTH apps"]:::lib
+  end
+
+  subgraph SH["SHARED: the library is a separate file, found and loaded at run time"]
+    direction TB
+    B1["app-one (2 MB)"]:::app --> L["libssl.so.3<br/>one file on disk,<br/>one copy of its code pages in RAM"]:::lib
+    B2["app-two (3 MB)"]:::app --> L
+    B3["Fix a bug in libssl:<br/>update ONE file, restart the apps"]:::ram
+  end

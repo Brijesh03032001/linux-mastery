@@ -1,0 +1,16 @@
+flowchart TD
+  classDef q fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+  classDef ok fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef bad fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef st fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+
+  A(["You run ./myapp"]):::st --> B["Kernel loads the program and reads its<br/>INTERP header: /lib64/ld-linux-x86-64.so.2"]:::st
+  B --> C["The dynamic loader (ld.so) starts first<br/>and reads the list of needed libraries (DT_NEEDED)"]:::st
+  C --> D{{"For each library, search in order"}}:::q
+  D --> S1["1. RPATH or RUNPATH baked into the program"]:::st
+  S1 --> S2["2. LD_LIBRARY_PATH (environment variable)"]:::st
+  S2 --> S3["3. /etc/ld.so.cache<br/>(built by ldconfig from /etc/ld.so.conf.d/*)"]:::st
+  S3 --> S4["4. Default directories: /lib, /usr/lib"]:::st
+  S4 --> E{{"Found?"}}:::q
+  E -- "yes" --> F["Map the library into memory,<br/>resolve symbols, then start main()"]:::ok
+  E -- "no" --> G["error while loading shared libraries:<br/>libfoo.so.1: cannot open shared object file"]:::bad
