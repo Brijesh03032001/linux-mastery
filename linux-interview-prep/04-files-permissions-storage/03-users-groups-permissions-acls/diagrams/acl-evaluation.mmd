@@ -1,0 +1,20 @@
+flowchart TD
+  classDef q fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+  classDef ok fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef bad fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef st fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+
+  A(["Process asks to access a file"]):::st --> B{{"Is the process root<br/>(or has the right capability)?"}}:::q
+  B -- "yes" --> Z["Allowed for read and write.<br/>Execute still needs an x bit somewhere"]:::ok
+  B -- "no" --> C{{"Is its user the file OWNER?"}}:::q
+  C -- "yes" --> C1["Use the OWNER permissions ONLY.<br/>No fall-through to group or others"]:::st
+  C -- "no" --> D{{"Does a NAMED-USER ACL entry match?"}}:::q
+  D -- "yes" --> D1["Use that entry, limited by the MASK"]:::st
+  D -- "no" --> E{{"Is the process in the owning group,<br/>or a matching NAMED-GROUP entry?"}}:::q
+  E -- "yes" --> E1["Use the GROUP (or named group) permissions, limited by the MASK.<br/>If one matching group entry grants it, allowed"]:::st
+  E -- "no" --> F["Use the OTHERS permissions"]:::st
+  C1 --> R["Result: allowed only if the chosen entry has the needed bit"]:::ok
+  D1 --> R
+  E1 --> R
+  F --> R
+  R --> N["Remember: every parent directory also needs x (traversal).<br/>Deleting a file depends on the PARENT directory (w + x), plus the sticky bit if set."]:::bad
