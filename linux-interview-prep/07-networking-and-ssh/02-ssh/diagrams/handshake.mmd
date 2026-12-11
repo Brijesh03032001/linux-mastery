@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  participant C as Client (ssh)
+  participant S as Server (sshd, port 22)
+
+  C->>S: open a TCP connection
+  C->>S: hello: protocol version and the algorithms I support
+  S->>C: hello: protocol version and the algorithms I support
+  Note over C,S: Both agree on algorithms, for example key exchange, cipher and integrity
+  C->>S: key exchange: my public Diffie-Hellman value
+  S->>C: my public value, my HOST PUBLIC KEY, and a signature over the exchange
+  Note over C: Client checks the host key against ~/.ssh/known_hosts. First time: asks you to trust it. Changed: loud warning.
+  Note over C,S: Each side computes the same shared secret. The secret never crosses the network. Session keys are derived from it.
+  C->>S: from here on, everything is ENCRYPTED and integrity-protected
+  Note over C,S: Now authenticate the USER (next diagram), then open channels: shell, command, file transfer, port forward
