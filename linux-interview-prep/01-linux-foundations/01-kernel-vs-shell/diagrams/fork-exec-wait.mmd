@@ -1,0 +1,20 @@
+sequenceDiagram
+  autonumber
+  actor You
+  participant Shell as Shell (bash)
+  participant Kernel
+  participant Child as Child process
+
+  You->>Shell: type "ls" and press Enter
+  Shell->>Kernel: fork() (implemented with clone)
+  Kernel-->>Child: a copy of the shell now exists
+  Kernel-->>Shell: parent carries on, told the child's PID
+  Shell->>Kernel: wait() ... the shell pauses here
+  Child->>Kernel: execve("/usr/bin/ls")
+  Kernel-->>Child: the copy is replaced by the ls program
+  Child->>Kernel: openat, getdents64, write ...
+  Kernel-->>Child: directory data read, output delivered
+  Child->>Kernel: exit(0)
+  Kernel-->>Shell: wait() returns with exit status 0
+  Shell->>You: prints a new prompt
+  Note over You,Child: Same process id, new program: fork made the process, exec changed what it runs.
