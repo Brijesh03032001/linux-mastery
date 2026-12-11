@@ -142,6 +142,21 @@ function transform(md, fileAbs) {
     .join('\n')
 }
 
+// ---------- help text for the highlight and notes feature ----------
+const NOTES_HELP = `
+## Highlights and notes
+
+You can mark up any lesson as you read it.
+
+1. **Select text** on any page. A small toolbar appears.
+2. **Pick a colour** to highlight it, or press **Note** to highlight it and write a note.
+3. **Click a highlight** later to edit its note, change its colour or delete it. A small pencil marks highlights that have a note.
+4. Press the **Notes** button (bottom right) to open your panel. It lists the highlights on this page and on every page, with search and a note for the whole page. "Go to" jumps back to the passage.
+5. Turn on **Highlighter mode** in the panel if you want text to be highlighted the moment you select it.
+
+**Where your notes live.** They are saved only in your own browser, on your own device. Nothing is uploaded and nobody else can see them. That also means they do not follow you to another browser or phone. Use **Export Markdown** for a readable copy, or **Export JSON** and **Import** to move everything to another browser. Clearing your browser data erases them, so export before you do that.
+`
+
 // ---------- copy content ----------
 fs.rmSync(out, { recursive: true, force: true })
 fs.mkdirSync(out, { recursive: true })
@@ -158,6 +173,7 @@ for (const file of walk(src)) {
       for (const heading of ['Source material you already had', 'Editing diagrams']) {
         text = text.replace(new RegExp(`\\n## ${heading}[\\s\\S]*?(?=\\n## |$)`), '\n')
       }
+      text = text.replace(/\s*$/, '\n') + NOTES_HELP
     }
     write(path.join(out, target), text)
     mdCount++
@@ -304,6 +320,14 @@ features:
     details: ${Y('A full run of the 20 real questions with a scoring sheet, a rapid-fire round, and an escalating follow-up drill.')}
     link: ${firstMock}
     linkText: ${Y('Start a mock')}
+  - icon: "\u{1F58D}\uFE0F"
+    title: ${Y('Highlight and take notes')}
+    details: ${Y('Select any text to highlight it in five colours and attach a note. Everything is saved in your own browser, and you can export it as Markdown.')}
+    link: /about#highlights-and-notes
+    linkText: ${Y('See how it works')}
+  - icon: "\u{1F50E}"
+    title: ${Y('Search everything')}
+    details: ${Y('Press Ctrl+K or Cmd+K to search every lesson, cheat sheet and mock interview. Your own highlights and notes have a separate search in the Notes panel.')}
 ---
 
 ## The 20 real questions
@@ -319,6 +343,7 @@ ${qTable}
 3. **Practise the narration**, the "Tell it like this" script.
 4. **Drill the follow-ups** on the Interview prep page, then review the Cheat sheet.
 5. **Revise** from the [master cheat sheet](/cheat-sheets/00-master-cheatsheet).
+6. **Mark it up** as you go: [highlight the lines you keep forgetting and add a note](/about#highlights-and-notes), then review them all from the Notes button.
 
 *Honesty note: for the three "have you worked with..." questions (WSL, OpenStack, FIPS) and your own journey, the lessons give you knowledge. They never claim experience on your behalf.*
 `
