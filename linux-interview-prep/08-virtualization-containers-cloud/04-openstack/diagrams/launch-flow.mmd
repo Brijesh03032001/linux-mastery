@@ -1,0 +1,21 @@
+sequenceDiagram
+  autonumber
+  actor User
+  participant KS as Keystone
+  participant NA as Nova API
+  participant SC as Scheduler and Placement
+  participant GL as Glance
+  participant NT as Neutron
+  participant NC as nova-compute on the chosen host
+
+  User->>KS: log in, get a token
+  User->>NA: launch instance (image, flavor, network, key)
+  NA->>KS: is this token valid, is the user allowed?
+  NA->>SC: find a host with enough resources
+  SC-->>NA: host chosen
+  NA->>NC: build the instance
+  NC->>GL: download the image
+  NC->>NT: create a network port, attach it
+  NC->>NC: libvirt and KVM create the VM and boot it
+  NC-->>NA: status ACTIVE
+  NA-->>User: instance is running (cloud-init configures it on first boot)
