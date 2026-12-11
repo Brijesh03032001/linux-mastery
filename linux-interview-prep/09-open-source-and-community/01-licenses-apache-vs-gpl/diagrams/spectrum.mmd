@@ -1,0 +1,11 @@
+flowchart LR
+  classDef perm fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef weak fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef strong fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef net fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+
+  P["PERMISSIVE<br/>MIT, BSD, Apache 2.0<br/><br/>Do almost anything.<br/>Keep the notice.<br/>You MAY keep your changes closed."]:::perm
+  W["WEAK COPYLEFT<br/>LGPL, MPL<br/><br/>Changes to the LIBRARY itself must be shared.<br/>Your own code that links to it can stay closed."]:::weak
+  S["STRONG COPYLEFT<br/>GPL v2 and v3<br/><br/>If you DISTRIBUTE a derivative work,<br/>it must be under the same GPL, with source."]:::strong
+  N["NETWORK COPYLEFT<br/>AGPL<br/><br/>Also triggered when users merely<br/>USE it over a network (SaaS)."]:::net
+  P --> W --> S --> N
