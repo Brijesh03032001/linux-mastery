@@ -1,0 +1,12 @@
+# Personal source material: do not publish
+*.jpeg
+*.jpg
+*.docx
+
+# Generated and local files
+node_modules/
+linux-interview-site/content/
+linux-interview-site/dist/
+linux-interview-site/.vitepress/cache/
+linux-interview-site/.vitepress/sidebar.generated.json
+.DS_Store
