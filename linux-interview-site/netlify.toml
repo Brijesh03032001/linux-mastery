@@ -1,0 +1,9 @@
+# Netlify settings. If you deploy from a Git repository, set the "Base directory"
+# to linux-interview-site in the Netlify UI (the lessons are read from the sibling
+# folder linux-interview-prep, so keep both folders in the repository).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
