@@ -1,8 +1,12 @@
+import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
+import NotesApp from './NotesApp.vue'
 import './custom.css'
 
 export default {
   extends: DefaultTheme,
+  // The highlights and notes feature is mounted once, at the bottom of every page.
+  Layout: () => h(DefaultTheme.Layout, null, { 'layout-bottom': () => h(NotesApp) }),
   enhanceApp() {
     // Click a diagram to enlarge it, click again (or press Escape) to shrink it.
     if (typeof window === 'undefined') return
