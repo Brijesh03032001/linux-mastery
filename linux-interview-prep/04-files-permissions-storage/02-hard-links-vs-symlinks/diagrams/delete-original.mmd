@@ -1,0 +1,11 @@
+flowchart TB
+  classDef ok fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef bad fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef step fill:#f4f4f4,stroke:#9a9a9a,color:#333
+
+  S["Start: a.txt (the file), hard.txt (hard link to it), soft.txt (symlink to a.txt)"]:::step
+  S --> R["rm a.txt<br/>(removes one NAME: link count 2 becomes 1)"]:::step
+  R --> H["hard.txt<br/>still opens: same inode, data still there"]:::ok
+  R --> Y["soft.txt<br/>DANGLING: its path 'a.txt' no longer exists.<br/>cat soft.txt: No such file or directory"]:::bad
+  H --> R2["rm hard.txt<br/>link count 1 becomes 0, no process has it open"]:::step
+  R2 --> G["now the data blocks and the inode are freed"]:::ok
