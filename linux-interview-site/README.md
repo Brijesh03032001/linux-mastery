@@ -2,7 +2,7 @@
 
 A static website that combines every lesson, interview-prep page, cheat sheet, case study and mock interview from `../linux-interview-prep`. It is built with [VitePress](https://vitepress.dev). The output is plain HTML, CSS and JavaScript, so it can be hosted anywhere for free.
 
-**What you get:** 121 pages, 52 diagrams (click one to enlarge), full-text search, a collapsible sidebar by module, "previous / next" links, a dark mode toggle, and collapsible self-test answers.
+**What you get:** 121 pages, 52 diagrams (click one to enlarge), full-text search, a collapsible sidebar by module, "previous / next" links, a dark mode toggle, collapsible self-test answers, and a built-in highlighter with notes.
 
 ## The quickest way to publish (2 minutes, no account setup)
 
@@ -22,6 +22,15 @@ Cloudflare Pages ("Direct upload") and any static host (S3, an nginx folder, Git
 2. In the repository: **Settings > Pages > Source: GitHub Actions**.
 3. Push to the `main` branch. The workflow in `.github/workflows/deploy-site.yml` builds and publishes the site. The address will be `https://<your-user>.github.io/<repo-name>/`.
 4. If the repository is named `<your-user>.github.io`, edit the workflow and change `BASE` to `/`.
+
+## Highlights and notes
+
+Visitors can select text on any page to highlight it (five colours), attach a note, keep a note per page, search their notes, and jump back to a passage from the Notes panel. The code is in `.vitepress/theme/NotesApp.vue` and is mounted in `.vitepress/theme/index.js`.
+
+- **Storage is client-side only.** Highlights and notes are written to `localStorage` in the visitor's own browser (keys `lip-notes-v1` and `lip-prefs-v1`). The site has no backend, so nothing is uploaded, and each visitor sees only their own notes. A visitor's notes do not follow them to another browser or device. The panel has **Export Markdown**, **Export JSON** and **Import** for moving or backing them up.
+- **How highlights are found again.** Each one stores its text position plus the quoted text and a little text on each side. After a reload, or after a lesson is edited slightly, the quote is searched for again. If the passage was rewritten, the panel shows "Not found on the page" and the note is kept.
+- **Imported files are validated.** Only the expected fields are kept, links must be site-relative, and notes are rendered as plain text.
+- **Tested so far.** Desktop Chrome and a narrow mobile-sized viewport. Not yet tested on a real phone, on touch selection handles, or in Safari. The Notes interface is hidden when printing.
 
 ## Run it on your computer
 
@@ -59,7 +68,7 @@ The `BASE` value must start and end with `/`. Use `BASE=/` (the default) for a d
 |---|---|
 | `scripts/prepare-content.mjs` | Copies and adapts the lessons, builds the home page and the sidebar |
 | `.vitepress/config.mjs` | Site title, top menu, search, base path |
-| `.vitepress/theme/` | Small theme tweaks (diagram zoom, answer boxes) |
+| `.vitepress/theme/` | Theme tweaks (diagram zoom, answer boxes) and `NotesApp.vue`, the highlight and notes feature |
 | `assets/favicon.svg` | The site icon |
 | `content/` | Generated pages (recreated on every build, safe to delete) |
 | `dist/` | The finished website to publish (recreated on every build) |
