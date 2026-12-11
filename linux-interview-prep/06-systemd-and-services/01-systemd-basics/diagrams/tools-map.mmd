@@ -1,0 +1,19 @@
+flowchart TB
+  classDef you fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+  classDef tool fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef core fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef file fill:#f4f4f4,stroke:#9a9a9a,color:#333
+
+  Y(["You, on the command line"]):::you
+  Y --> T1["systemctl<br/>start, stop, restart, status,<br/>enable, disable, mask, daemon-reload"]:::tool
+  Y --> T2["journalctl<br/>read logs: -u unit, -f follow,<br/>-b this boot, -p err"]:::tool
+  Y --> T3["systemd-analyze<br/>blame, critical-chain"]:::tool
+  Y --> T4["hostnamectl, timedatectl,<br/>loginctl, resolvectl, networkctl"]:::tool
+  T1 --> M["systemd (PID 1)<br/>the service manager"]:::core
+  T3 --> M
+  T4 --> M
+  M --> U["Units<br/>.service  .socket  .timer  .target  .mount  .path ..."]:::core
+  M --> CG["cgroups<br/>one group per service, to track and limit it"]:::core
+  M --> J["systemd-journald<br/>collects logs"]:::core
+  T2 --> J
+  F1["/etc/systemd/system  (admin: wins)<br/>/run/systemd/system  (runtime)<br/>/usr/lib/systemd/system  (packages)"]:::file --> U
