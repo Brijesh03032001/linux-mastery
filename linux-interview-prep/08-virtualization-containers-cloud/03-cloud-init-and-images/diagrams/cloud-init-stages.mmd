@@ -1,0 +1,13 @@
+flowchart LR
+  classDef boot fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef ci fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef done fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef warn fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+
+  A["1. Launch<br/>cloud creates the VM<br/>from the image"]:::boot --> B["2. Boot<br/>firmware, bootloader,<br/>kernel, systemd"]:::boot
+  B --> C["3. cloud-init local<br/>finds the DATASOURCE<br/>(EC2, OpenStack, Azure, GCE ...)"]:::ci
+  C --> D["4. cloud-init network<br/>after networking is up:<br/>reads metadata and user data"]:::ci
+  D --> E["5. config modules<br/>users, SSH keys, packages,<br/>files, hostname"]:::ci
+  E --> F["6. final modules<br/>runs your scripts,<br/>installs and starts software"]:::ci
+  F --> G["Instance is READY<br/>cloud-init status: done"]:::done
+  B -. "sshd may already accept logins HERE" .-> W["SSH works before initialisation is finished.<br/>Wait with: cloud-init status --wait"]:::warn
