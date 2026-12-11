@@ -1,0 +1,59 @@
+/* Diagrams: fit the column, soft frame, click to enlarge */
+.vp-doc img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 6px;
+  cursor: zoom-in;
+  display: block;
+  margin: 16px auto;
+}
+.vp-doc img.zoomed {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: 96vw;
+  max-height: 94vh;
+  width: auto;
+  height: auto;
+  z-index: 200;
+  cursor: zoom-out;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.72);
+  object-fit: contain;
+}
+
+/* Self-test answers */
+.vp-doc details {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  background: var(--vp-c-bg-soft);
+}
+.vp-doc details > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.vp-doc details[open] > summary {
+  margin-bottom: 8px;
+}
+.vp-doc details > :last-child {
+  margin-bottom: 0;
+}
+
+/* Tables: a little tighter, easier to scan */
+.vp-doc table {
+  font-size: 0.94em;
+}
+.vp-doc blockquote {
+  border-left-width: 4px;
+}
+
+/* Home page */
+.VPHome .vp-doc {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+}
