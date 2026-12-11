@@ -1,0 +1,13 @@
+stateDiagram-v2
+  direction TB
+  [*] --> Normal
+  Normal: NORMAL mode (default)<br/>keys are commands: dd yy p u w gg G
+  Insert: INSERT mode<br/>keys type text
+  Command: COMMAND-LINE mode<br/>:w  :q  :wq  :q!  :%s/a/b/g
+  Visual: VISUAL mode<br/>select, then d y
+  Normal --> Insert: i a o
+  Insert --> Normal: Esc
+  Normal --> Command: colon
+  Command --> Normal: Enter or Esc
+  Normal --> Visual: v or V
+  Visual --> Normal: Esc
