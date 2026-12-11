@@ -1,0 +1,16 @@
+stateDiagram-v2
+  direction LR
+  [*] --> R: fork() creates it
+  R: R  Running or runnable<br/>(on a CPU, or waiting for one)
+  S: S  Sleeping, interruptible<br/>(waiting for input, a timer, an event)
+  D: D  Uninterruptible sleep<br/>(waiting on disk or network I/O)
+  T: T  Stopped<br/>(SIGSTOP, or Ctrl+Z)
+  Z: Z  Zombie<br/>(exited, parent has not called wait yet)
+  R --> S: waits for an event
+  S --> R: event arrives
+  R --> D: blocks in I/O
+  D --> R: I/O completes
+  R --> T: SIGSTOP or SIGTSTP
+  T --> R: SIGCONT
+  R --> Z: exit()
+  Z --> [*]: parent reaps it with wait()
