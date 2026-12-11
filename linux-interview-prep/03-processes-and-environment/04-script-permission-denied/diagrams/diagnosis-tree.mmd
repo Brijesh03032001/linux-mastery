@@ -1,0 +1,16 @@
+flowchart TD
+  classDef fix fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef q fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+  classDef err fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+
+  A(["./fo.sh  gives  Permission denied"]):::err --> B{{"ls -l fo.sh<br/>Is there an x for YOUR class?<br/>(owner, group or other)"}}:::q
+  B -- "no: -rw-r--r--" --> F1["chmod +x fo.sh<br/>then run ./fo.sh"]:::fix
+  B -- "yes" --> C{{"Is the file also readable (r)?<br/>Scripts need r and x"}}:::q
+  C -- "no" --> F2["chmod u+r fo.sh"]:::fix
+  C -- "yes" --> D{{"Can you reach it?<br/>Every parent directory needs x"}}:::q
+  D -- "no" --> F3["fix directory permissions<br/>(namei -l path shows each step)"]:::fix
+  D -- "yes" --> E{{"Is the file on a noexec mount?<br/>(mount, findmnt)"}}:::q
+  E -- "yes: /tmp, USB, some /home" --> F4["run it with the interpreter: bash fo.sh<br/>or copy it to an exec filesystem<br/>or an admin remounts without noexec"]:::fix
+  E -- "no" --> G{{"A security module?<br/>AppArmor or SELinux denial"}}:::q
+  G -- "yes" --> F5["check dmesg and audit logs,<br/>adjust the profile or policy"]:::fix
+  G -- "no" --> H["Check ACLs (getfacl), ownership,<br/>and the exact error text again"]:::fix
