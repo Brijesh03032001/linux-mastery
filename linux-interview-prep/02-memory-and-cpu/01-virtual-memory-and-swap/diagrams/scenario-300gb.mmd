@@ -1,0 +1,19 @@
+flowchart TD
+  classDef good fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef bad fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef warn fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef ask fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+
+  A(["Program asks for 300 GB<br/>on a machine with 256 GB of RAM"]) --> B{{"Is this one request bigger than<br/>RAM + swap?<br/>(default overcommit mode 0)"}}
+  B -- "yes, for example<br/>there is no swap at all" --> D(["Allocation refused (ENOMEM)<br/>fix: add swap, memory-map a file,<br/>or process the data in chunks"])
+  B -- "no, for example<br/>swap is 64 GB" --> E["Allocation accepted<br/>no RAM is used yet:<br/>pages arrive on first touch"]
+  E --> F{{"Does the working set<br/>(pages in active use) fit in RAM?"}}
+  F -- "yes" --> G(["Runs well<br/>hot pages stay in RAM,<br/>cold pages wait in swap"])
+  F -- "no" --> H{{"Do RAM + swap together hold<br/>everything the program touches?"}}
+  H -- "yes" --> I(["Thrashing<br/>constant page faults,<br/>disk busy, CPU mostly idle"])
+  H -- "no" --> J(["OOM killer ends a process"])
+
+  class A ask
+  class E warn
+  class G good
+  class D,I,J bad

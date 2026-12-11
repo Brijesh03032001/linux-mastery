@@ -1,0 +1,26 @@
+flowchart TD
+  classDef good fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef bad fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef kern fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef ask fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+
+  A(["Program touches a virtual address"]) --> B{{"Is the page present in RAM?<br/>the CPU checks its TLB cache,<br/>then the page table"}}
+  B -- "yes" --> Z(["Access completes at RAM speed"])
+  B -- "no" --> F[["PAGE FAULT<br/>the CPU hands control to the kernel"]]
+  F --> G{{"Is the address inside<br/>a valid mapping?"}}
+  G -- "no" --> H(["SIGSEGV<br/>segmentation fault, process killed"])
+  G -- "yes" --> I{{"Where is the data?"}}
+  I -- "never touched" --> J["Minor fault<br/>take a free frame,<br/>fill it with zeros"]
+  I -- "in a file<br/>(program code, mmap)" --> K["Minor fault if already in page cache,<br/>major fault if it must be read from disk"]
+  I -- "was swapped out" --> L["Major fault<br/>read the page back from swap"]
+  J --> M{{"Free RAM frame<br/>available?"}}
+  K --> M
+  L --> M
+  M -- "yes" --> N["Update the page table"]
+  M -- "no" --> O["Reclaim first: evict a least-recently-used page<br/>(write it to swap if it is anonymous or dirty)"] --> N
+  N -. "retry the instruction" .-> A
+
+  class A ask
+  class Z good
+  class H bad
+  class F,O kern
