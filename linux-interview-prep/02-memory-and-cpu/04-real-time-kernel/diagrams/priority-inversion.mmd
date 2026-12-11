@@ -1,0 +1,13 @@
+sequenceDiagram
+  participant L as Low priority
+  participant M as Medium priority
+  participant H as High priority
+  participant K as Shared lock
+
+  L->>K: takes the lock
+  H->>K: wants the lock, must wait
+  M->>M: becomes ready, outranks L, runs and runs
+  Note over L,H: INVERSION: H, the most important task, is stuck behind M
+  Note over L,K: FIX, priority inheritance: L is boosted to H's priority
+  L->>K: finishes quickly, releases the lock
+  K->>H: H gets the lock and runs
