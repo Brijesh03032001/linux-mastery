@@ -1,0 +1,14 @@
+flowchart TB
+  classDef app fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef tr fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef ip fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef lk fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+  classDef note fill:#f4f4f4,stroke:#9a9a9a,color:#333
+
+  A["APPLICATION<br/>HTTP, HTTPS, SSH, DNS ...<br/>talks to a name and a PORT (443, 22, 53)"]:::app
+  T["TRANSPORT: TCP or UDP<br/>TCP: reliable, ordered connection (web, SSH)<br/>UDP: fast, no guarantees (DNS lookups, streaming)"]:::tr
+  I["INTERNET: IP<br/>addresses and routing between networks<br/>10.0.1.25/24: network 10.0.1.0 to 10.0.1.255"]:::ip
+  L["LINK: Ethernet, Wi-Fi<br/>MAC addresses on the local segment (ARP maps IP to MAC)"]:::lk
+  A --> T --> I --> L
+  N["A connection is identified by: source IP, source port, destination IP, destination port, protocol"]:::note
+  T -.-> N
