@@ -52,6 +52,8 @@ function walk(dir, skip = new Set(['node_modules', 'tools'])) {
   const files = []
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name.startsWith('.') || skip.has(e.name)) continue
+    // Personal answers stay on this computer: never copy them into the public site.
+    if (e.name.endsWith('.private.md')) continue
     const full = path.join(dir, e.name)
     if (e.isDirectory()) files.push(...walk(full, skip))
     else files.push(full)
