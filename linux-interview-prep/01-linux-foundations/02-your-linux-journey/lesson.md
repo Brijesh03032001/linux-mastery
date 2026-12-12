@@ -1,8 +1,8 @@
 # Lesson 1.4: Your Linux Journey (Q1)
 
 > **Interview question (Q1):** "Can you tell me how your journey with Linux started and what experience you have with Ubuntu itself?"
-> **Priority:** High. It is the opening question, so it sets the tone for the whole interview. **Preparation time:** 30 to 45 minutes, plus practice.
-> **This lesson is different from the others.** It is not about facts. It is about **your own true story**. I cannot write your answer, and I must not invent experience for you. This is a workshop: you fill in the blanks, and I will help you turn it into a polished spoken answer.
+> **Priority:** High. It is the opening question, so it sets the tone for the whole interview. **Preparation time:** 30 to 45 minutes for the method (sections 1 to 9), plus about 90 minutes for the concepts in section 10, plus practice.
+> **This lesson is different from the others.** Your answer is **your own true story**, and only you can supply the facts. Sections 1 to 9 give you the method. Section 10 then teaches the Linux ideas that a strong story rests on, so you can handle the follow-up questions with understanding. A finished personal answer is kept in a **private, local-only file** next to this lesson (`my-answer.private.md`), so personal details are never published.
 
 ## What you will be able to do after this lesson
 
@@ -10,6 +10,7 @@
 - Build a clear 60 to 90 second answer from **your own** experience.
 - Plan for the follow-up questions your answer invites.
 - Handle honestly the case where your experience is limited.
+- Explain the ideas behind a typical Linux story: failing services, exit codes, `epoll`, what "saved" means, snap confinement, signed repositories, and LTS testing (section 10).
 
 ---
 
@@ -130,6 +131,13 @@ Every item you mention can become a question. Prepare a one-minute answer for ea
 | A cloud instance | "VM or container?" | 8.2 |
 | A problem you solved | "What was the root cause? How did you find it?" | case studies |
 | Open source | "Have you contributed? Licences?" | 9.1, 9.2 |
+| A service that kept failing | "Walk me through diagnosing it." | 10.1, 6.1 |
+| Exit codes, Bash or Terraform | "Why does the exit code matter?" | 10.2, 3.5 |
+| A network server or `epoll` | "What is epoll? Level or edge triggered?" | 10.3 |
+| Recovery or durability | "Does a successful restart prove it is durable?" | 10.4 |
+| Snaps, signed sources, permissions | "What does strict confinement mean? What does `signed-by` do?" | 10.5, 4.3 |
+| LTS releases or package testing | "Which releases? `remove` versus `purge`?" | 10.6, 5.2 |
+| QEMU or cross-compiling | "QEMU versus KVM?" | 10.7, 8.1 |
 
 **Rule:** only mention what you are ready to be asked about.
 
@@ -183,13 +191,344 @@ The interviewer will pick follow-up questions from your answer.
 
 ---
 
-## 9. What I need from you
+## 9. Your finished answer
 
-To turn this into your finished answer, send me answers to the workshop questions in section 3, even in rough notes. I will then:
-1. write your 60-second and 90-second answers in your voice,
-2. prepare likely follow-up questions based on **what you actually said**, and
-3. run a practice round.
+Your finished answer is a personal document, so it is kept in a **private file** that is never published. Next to this lesson, it is called `my-answer.private.md`. The repository's `.gitignore` rule `*.private.md` keeps it out of Git, and the website build skips it.
 
-I will not add any experience you did not tell me about.
+If you are following this course yourself, create that file and put these parts in it:
+
+1. a **claims table**: each thing you plan to say, where the evidence is, and whether you can defend it,
+2. your **30, 60 and 90 second** answers, written for the ear,
+3. a sentence for **each number** you quote (how did you measure it?),
+4. **fallback wording** for every detail you are not sure of, and
+5. the **readiness check**: tick a box only if you could explain it aloud for a minute with no notes.
+
+The rule never changes: **every sentence must be true, and every mention is a promise to answer a follow-up.**
+
+---
+
+## 10. The concepts behind a strong answer
+
+A good Linux-journey answer mentions real work. Real work invites follow-up questions, and the follow-ups ask about the **ideas** under the work. This section teaches those ideas, one at a time, so you can explain each from understanding. Each part ends with a short way to say it.
+
+| Part | Idea | Typical line in an answer that invites it |
+|---|---|---|
+| 10.1 | A service that keeps failing: systemd, `systemctl`, `journalctl` | "I used systemctl and journalctl to find the cause of recurring failures." |
+| 10.2 | Scripts that fail safely: exit codes, Bash, Terraform | "My scripts stop with a non-zero exit code." |
+| 10.3 | A network server: sockets, non-blocking I/O, `epoll` | "I wrote a server with non-blocking sockets and epoll." |
+| 10.4 | Storage: what "saved" really means | "I tested recovery after killing the process." |
+| 10.5 | Security: permissions, IAM, snap confinement, `signed-by` | "I work with permissions, strict snap confinement and signed sources." |
+| 10.6 | Packages and LTS: testing install, upgrade, removal | "I tested install, upgrade and removal on two LTS releases." |
+| 10.7 | QEMU and cross-architecture builds | "I cross-compiled for ARM64 and tested under QEMU." |
+| 10.8 | What "under load" means | "I want to understand how the kernel behaves under load." |
+
+---
+
+### 10.1 When a service keeps failing: systemd, systemctl and journalctl
+
+Picture **systemd** as the building manager. Each morning it opens the shops (the services) in the right order, and it keeps a log book of everything that happens. A service that "keeps failing" is a shop that opens, closes a few seconds later, and opens again.
+
+Your job is to **read the log book**. Restarting the shop and hoping is not a diagnosis.
+
+| Step | Command | What you learn |
+|---|---|---|
+| 1 | `systemctl status myapp` | The state (active or failed), how the last run ended, and the last log lines |
+| 2 | `journalctl -u myapp -b` | Everything the service logged since this boot |
+| 3 | `journalctl -u myapp -p err --since "7 days ago"` | Only the errors this week. Count the repeated messages. That is how you see the pattern behind "recurring" |
+| 4 | `systemctl cat myapp` | The unit file systemd is really using |
+| 5 | `namei -l /path/to/file` | The permissions on **every folder along a path**, which is where the hidden problem often is |
+
+**Reading the exit line in `systemctl status`:**
+
+| You see | It usually means |
+|---|---|
+| `status=1/FAILURE` (or another small number) | systemd started the program, and the program chose to exit with an error. Read the program's own message in the journal |
+| `status=203/EXEC` | systemd could not even run the program: a wrong path in `ExecStart=`, a missing execute bit, or a bad first line in a script |
+| `status=200/CHDIR` | systemd could not enter the `WorkingDirectory=` |
+| `status=217/USER` | The user named in `User=` does not exist |
+| `signal=KILL`, or `Result: oom-kill` | Something killed the process, often the out-of-memory killer (Lesson 2.1) |
+
+A rule of thumb: a status in the **200s** means systemd failed while *preparing* to run the program, so your code never started. (The exact meanings are in `man systemd.exec`, under "Process exit codes". I could not open that page while writing this lesson, so check it on a real Ubuntu machine.)
+
+**The usual root causes of a bad startup or bad permissions:**
+
+1. The service runs as a limited user (`User=appuser`) and cannot read its config file or write to its log or data folder.
+2. The program file has no execute bit (see Lesson 3.4).
+3. A wrong path or working directory.
+4. A missing environment variable, because the file that sets it was never loaded (`EnvironmentFile=`, Lesson 3.2).
+5. Starting too early, before the network or the database is ready (`After=`, `Wants=network-online.target`).
+6. A **crash loop** hidden by `Restart=always`. The first error scrolls away, so look for the *earliest* failure.
+
+A small unit file shows where those settings live:
+
+```ini
+[Service]
+User=appuser
+WorkingDirectory=/opt/app
+EnvironmentFile=/etc/app/app.env
+ExecStart=/opt/app/bin/server
+Restart=on-failure
+RestartSec=5
+```
+
+**The fix cycle:** `sudo systemctl edit myapp` (a small override file, and it reloads for you; if you edit a unit file by hand, run `sudo systemctl daemon-reload`), then `sudo systemctl restart myapp`, then `systemctl status myapp` to check. `Restart=on-failure` is a safety net. It is **not** the fix. The fix is the root cause, and the proof is that the failures stop coming back.
+
+> **Say it like this:** "When a service kept failing, I started with `systemctl status` to see how it ended, then `journalctl -u` to read the history and count which error repeated. The cause turned out to be permissions and startup settings, such as the service user not being able to read a path, so I corrected those and checked that the failures stopped recurring."
+
+---
+
+### 10.2 Scripts that fail safely: exit codes, Bash and Terraform
+
+Every command, when it ends, hands back a small number called its **exit status**. `0` means success. Any other number (1 to 255) means some kind of failure. You can see it with `echo $?` right after a command.
+
+Why a script should care: **other tools read that number.** `&&` only continues if the left side returned 0. A CI pipeline marks a job red when a script exits non-zero. systemd decides a service failed from it. A script that prints "error" but exits 0 looks like a success to all of them. That is a silent failure, and silent failures are the worst kind.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail                 # stop on errors, unset variables, failed pipes
+
+for tool in terraform jq; do      # check prerequisites first
+  command -v "$tool" >/dev/null 2>&1 || { echo "missing: $tool" >&2; exit 1; }
+done
+
+terraform init
+terraform apply
+```
+
+- `command -v tool` asks whether the tool exists. It returns non-zero if not.
+- `>&2` sends the message to the **error** stream (Part C of the commands cheat sheet).
+- `exit 1` ends the script with a failure code, so whoever called it knows.
+- `set -euo pipefail` is a safety net with known limits (Lesson 3.5).
+
+**Terraform in four lines.** It is not a Linux tool, but it often sits behind a "one-command setup". You write the infrastructure you *want* in files (this is called declarative). `terraform init` downloads what is needed. `terraform plan` shows what would change. `terraform apply` makes it so. A **module** is a reusable package of that configuration.
+
+A "one-command setup" is therefore a small wrapper script: **check, then run**, stopping loudly at the first problem.
+
+> **Say it like this:** "I wrapped Terraform in a Bash script that checks the prerequisites first and exits with a non-zero code if anything is missing. That matters because CI and other tools decide success or failure from the exit code, so a failure can't pass silently."
+
+---
+
+### 10.3 A network server: sockets, non-blocking I/O and epoll
+
+Imagine a restaurant with 1,000 tables.
+
+- **One waiter stuck at one table** (blocking I/O). He stands there until that table orders. The other 999 wait.
+- **One waiter per table** (a thread per client). It works for a few dozen tables. For thousands, you pay a lot for all those waiters (memory, and time lost switching between them).
+- **One waiter with a panel of lights** (`epoll`). The kernel lights up exactly the tables that need attention. The waiter serves only those, then looks at the panel again.
+
+![How epoll works](diagrams/epoll-event-loop.png)
+
+**The ideas, in order:**
+
+1. **Socket and file descriptor.** A socket is an endpoint for network traffic. Like a file, you read from it and write to it through a number called a file descriptor.
+2. **Non-blocking.** A normal `read` on an empty socket *sleeps*. A non-blocking `read` returns immediately with the error `EAGAIN`, which means "nothing yet, try later". That is how one thread avoids getting stuck.
+3. **epoll.** You register each socket **once** (`epoll_ctl`). The kernel keeps an **interest list** (what you registered) and a **ready list** (what has data). `epoll_wait` hands you only the ready ones. Older `select` and `poll` make you pass the whole list every time, so their cost grows with the number of sockets. epoll scales well to a large number of them.
+4. **Level-triggered or edge-triggered.**
+   - *Level-triggered* (the default): "this socket still has data" is reported every time you ask, until you read it all.
+   - *Edge-triggered*: you are told **only when something new arrives**. If you read only part of the data and then wait, you may **hang** with data sitting unread. The rule is to read until you get `EAGAIN`, and to use non-blocking sockets.
+5. **TCP is a stream, not a set of messages.** One `read` can return half a message, or a message and a half. The network does not keep your message boundaries. So the server keeps a **buffer per client**, appends the new bytes, then parses out **only complete messages** and leaves the rest for next time. Messages need a way to show where they end: a newline, or a length at the start.
+6. **epoll is Linux-specific.** macOS and BSD use `kqueue`, and Windows uses IOCP. Libraries hide the difference.
+
+**Trade-offs worth knowing:** a single-threaded event loop needs few locks, but one slow handler delays every client, and one thread uses one CPU core. Real servers often run one loop per core.
+
+**Tools to look at a server:** `ss -tlnp` (listening ports and the process), `ls /proc/PID/fd` (its open descriptors), `ulimit -n` (the open-file limit per process), `strace -e trace=epoll_wait,epoll_ctl -p PID` (watch the calls).
+
+> **Say it like this:** "With epoll I register each socket once and the kernel tells me only the ones that are ready, so one thread can serve many clients without sitting on a blocking read. Because TCP is a byte stream, I keep a buffer per client and only parse complete messages, since a read can return half a message or several at once."
+
+---
+
+### 10.4 Storage: what does "saved" really mean?
+
+A word like "saved" hides three different places. Think of writing a letter.
+
+![What saved means](diagrams/what-saved-means.png)
+
+| Level | Where the data is | Survives `kill -9`? | Survives power loss? |
+|---|---|---|---|
+| 1 | Your program's own memory (variables, your buffers) | **No** | No |
+| 2 | The kernel's **page cache** (after `write()` returns) | **Yes** | **No**, unless it was flushed |
+| 3 | The disk (after `fsync()` returns) | Yes | **Yes** |
+
+- `write()` hands data to the kernel, which usually holds it in RAM (the page cache) and writes it to disk a little later. So "the write call worked" does **not** mean "it is on the disk".
+- `fsync()` forces a file's data and its details out to the storage device, and the call returns only when the device says it is done. A **new file** also needs its **folder** flushed, because the folder entry is separate data (the man page says so).
+- **`SIGKILL` (`kill -9`) cannot be caught, blocked or ignored.** The program gets no chance to clean up or flush its own buffers. That makes it an honest way to test a crash: anything still sitting in the program's memory is gone.
+
+**What a SIGKILL test proves, and what it does not.** If a test saves known values, kills the process with `SIGKILL`, starts a fresh process on the same files, and finds the values, it proves **recovery of saved state after an abrupt process death**. It does **not** prove:
+
+- that writes made *after* the last save survive,
+- that a save interrupted halfway is safe,
+- that data survives a **power loss** or kernel crash (that needs `fsync`).
+
+Saying this precisely is a sign of maturity. Do not say "it is durable" when you mean "it survived a process kill".
+
+**Two patterns to know:**
+
+- **Atomic replace.** Write a new file next to the old one, `fsync` it, then `rename` it over the old name. A `rename` that replaces a file is atomic: another process never sees the name missing. Then flush the folder.
+- **Log and replay.** Append every change to a log, and rebuild the state from the log on start-up. Add checksums so a half-written last entry can be spotted and ignored.
+
+A journaling filesystem such as ext4 protects the filesystem's own structure after a crash. It does not, by itself, make *your application's* data consistent.
+
+> **Say it like this:** "I tested recovery by saving known values, killing the process with SIGKILL, restarting on the same data and checking the values and new writes. That shows recovery of saved state after an abrupt process death. It doesn't show that unsaved writes survive, that an interrupted save is safe, or that data survives power loss. That would need fsync and a different test."
+
+---
+
+### 10.5 Security: four everyday ideas
+
+**1. Permissions and least privilege.** Every file has an owner, a group and read, write and execute bits for owner, group and others (Lesson 4.3). **Least privilege** means giving each user or service only what it needs: a service gets its own limited user, and `chmod 777` is never the answer. `ls -l` shows the bits, and `namei -l` shows them along a whole path.
+
+**2. Scoped cloud IAM.** IAM means identity and access management. A **policy** says which identity may do which actions on which resources. *Scoped* means narrow: allow only the actions and resources the job needs, and prefer a **role** with short-lived credentials over a shared long-term key.
+
+**3. Strict snap confinement.** A snap runs in a sandbox. Under **strict confinement**, the kernel's security features (**AppArmor**, **seccomp** and **namespaces**) stop the app from touching the rest of the system.
+
+- AppArmor decides which files and resources the app may use.
+- seccomp decides which system calls it may make.
+- Namespaces decide what it can see.
+
+The app asks for access through **interfaces**: it declares a *plug* (for example, network access), and the system connects it to a *slot*. Some connect automatically, and others need `snap connect`. Look with `snap connections NAME`. There are two other modes. **Classic** confinement gives a snap the full access of a traditional app, and it is a special case for snaps that cannot work under strict. **Devmode** keeps the rules but only *logs* violations, which helps developers find the interfaces they need, and a devmode snap cannot go to the stable channel. A `.deb` has no such sandbox by default.
+
+Denials show in the kernel log. For example, `sudo journalctl -k | grep -i 'apparmor="DENIED"'`.
+
+**4. `signed-by` for package sources.** `apt` checks that a repository's package lists are **signed** with a key (GPG). The question is *which keys to trust for which repository*.
+
+- The old way, `apt-key add`, put the key in one **global** keyring. That key could then vouch for **any** repository on the machine.
+- The newer way stores the key in a **file** and ties it to **one repository** with `signed-by`:
+
+```
+deb [signed-by=/etc/apt/keyrings/example.gpg] https://repo.example.com/ubuntu noble main
+```
+
+or in the newer file format, `Signed-By: /etc/apt/keyrings/example.gpg`. Debian's guidance is to keep such keys out of `/etc/apt/trusted.gpg.d` and to point `signed-by` at a **file**. Keyring files that a package installs live in `/usr/share/keyrings`, and ones you manage yourself live in `/etc/apt/keyrings`.
+
+One honest limit: `signed-by` limits *who can vouch for the repository*. It does not make the packages safe. A package can run scripts as root when it installs, so only add repositories you trust.
+
+> **Say it like this:** "For snaps I use strict confinement, where AppArmor, seccomp and namespaces sandbox the app and I grant only the interfaces it needs. For apt sources, I use signed-by so a key is trusted for one repository only, rather than adding it to the global keyring."
+
+---
+
+### 10.6 Packages and LTS: testing install, upgrade and removal
+
+**LTS** means Long-Term Support. A new LTS comes out every two years, in April. For Ubuntu 24.04 LTS, standard security maintenance runs to May 2029, extends to May 2034 with Ubuntu Pro, and can reach May 2039 with the Legacy add-on (Canonical's release-cycle page). People choose LTS for servers because it is stable and supported for years.
+
+**Why test on more than one release?** Different releases ship different versions of the C library (glibc), OpenSSL, Python and systemd. A program built on a *newer* release may refuse to run on an *older* one, with an error such as `version 'GLIBC_2.xx' not found` (Lesson 5.1). So you test on the **oldest and newest** releases you support.
+
+**The life of a `.deb`.** Package scripts (`preinst`, `postinst`, `prerm`, `postrm`) run around each step. They are where services get started, stopped and set up.
+
+| Step | Command | What to check |
+|---|---|---|
+| Install | `sudo apt install ./pkg.deb` | Files are in place (`dpkg -L pkg`), the service is enabled and running (`systemctl status`) |
+| Upgrade | install the newer `.deb` the same way | The service runs the **new** code, **data is kept**, and your changed config files are kept (or you are asked) |
+| Remove | `sudo apt remove pkg` | The program and its service are gone. **Config is kept** |
+| Purge | `sudo apt purge pkg` | Config is gone as well. User data is not deleted by surprise |
+
+Broken half-installs are repaired with `sudo dpkg --configure -a` and `sudo apt -f install` (Lesson 5.2).
+
+**The life of a snap.** `snap install` (for a local file, `--dangerous`), `snap refresh`, `snap revert`, `snap remove`. A snap's data lives in `/var/snap/NAME/` and each user's data in `~/snap/NAME/`.
+
+**Good practice:** run each test on a **clean machine**, such as a fresh container or VM, so leftovers from the last run cannot hide a bug.
+
+> **Say it like this:** "For each release I tested the whole lifecycle: install, upgrade and removal. I checked the files, the service state, that data and config survived the upgrade, and that remove and purge behaved differently. I used two LTS releases because library and tool versions differ between them."
+
+---
+
+### 10.7 QEMU and cross-architecture builds
+
+A program compiled for one CPU family (for example **AMD64**, the usual PC server chip) cannot run on another (for example **ARM64**). Building on one to produce the other is **cross-compiling**.
+
+- **QEMU** is an emulator. In *user mode* it can run a single ARM64 program on an AMD64 machine, which is handy for **functional tests** of a cross-compiled binary. It is slower than native. In *system mode* it emulates a whole machine.
+- **KVM** is the Linux kernel's built-in virtualisation. QEMU uses it to run guests at near-native speed, but only when the guest has the **same CPU architecture** as the host.
+- **LXC and LXD** are Canonical's tools for **system containers** and virtual machines (Lesson 8.1).
+
+If you have used QEMU for emulated testing but not KVM or LXD in production, say exactly that. It is a respected answer.
+
+---
+
+### 10.8 What "under load" means: your next learning step
+
+A system "under load" is short of some resource. Check four of them, and for each ask three questions: how **busy** is it, is work **queuing** behind it, and are there **errors**?
+
+| Resource | Quick look | Lessons |
+|---|---|---|
+| CPU | `uptime`, `top`, `vmstat 1` (the `r` column) | 2.3, 3.1 |
+| Memory | `free -h`, `vmstat 1` (`si` and `so`) | 2.1, 2.2 |
+| Disk | `iostat -x 1` | 4.4 |
+| Network | `ss -s`, `ss -ti` | 7.1 |
+
+It is fine, and impressive, to say these are the areas you are deepening, as long as you show a plan.
+
+---
+
+### 10.9 One-line revision table
+
+| Idea | One sentence |
+|---|---|
+| Failing service | Read `systemctl status` and `journalctl -u`, find the repeating error, fix the root cause, then check it stops recurring |
+| Exit code | 0 is success and anything else is failure. Other tools read it, so a script must set it honestly |
+| epoll | The kernel keeps a ready list, and you wait on it, so one thread serves many sockets |
+| Edge-triggered | You are told only about new data, so you must read until `EAGAIN` |
+| TCP | A byte stream, so keep a buffer per client and parse complete messages only |
+| "Saved" | Program memory, then page cache after `write`, then disk after `fsync`. `kill -9` loses only the first |
+| SIGKILL | Cannot be caught, so no cleanup runs |
+| Strict snap | Sandboxed by AppArmor, seccomp and namespaces, with access granted through interfaces |
+| `signed-by` | Ties a signing key to one repository, instead of trusting it everywhere |
+| LTS | Two-year cadence, five years standard support, more with Ubuntu Pro |
+| remove vs purge | Remove keeps config. Purge deletes it too |
+
+### Self-test for this section
+
+<details>
+<summary>1. A status line shows 203/EXEC. What does it suggest?</summary>
+
+systemd could not run the program at all: a wrong `ExecStart=` path, a missing execute bit, or a bad shebang. Your code never started.
+</details>
+
+<details>
+<summary>2. Why should a script exit with a non-zero code on failure?</summary>
+
+CI, `&&`, systemd and other tools decide success from the exit code. An error message with exit 0 looks like success.
+</details>
+
+<details>
+<summary>3. What does epoll give you that one thread per client does not?</summary>
+
+One thread can serve many sockets, because the kernel reports only the ready ones. It avoids the memory and switching cost of thousands of threads.
+</details>
+
+<details>
+<summary>4. What goes wrong with edge-triggered epoll if you read only part of the data?</summary>
+
+You are not told again until new data arrives, so you may wait forever with data unread. Read until `EAGAIN`.
+</details>
+
+<details>
+<summary>5. Why can one TCP read return half a message?</summary>
+
+TCP is a byte stream and does not keep message boundaries. You must buffer per client and parse complete messages.
+</details>
+
+<details>
+<summary>6. Does surviving kill -9 prove data is durable?</summary>
+
+No. It shows saved state is recovered after a process death. Surviving power loss needs `fsync`, and unsaved writes or an interrupted save are not covered.
+</details>
+
+<details>
+<summary>7. What does signed-by improve over apt-key add?</summary>
+
+It ties a key to one repository instead of adding it to a global keyring that can vouch for any repository.
+</details>
+
+<details>
+<summary>8. Why test an install, upgrade and removal on two LTS releases?</summary>
+
+Library and tool versions differ between releases, so something that works on one may fail on the other.
+</details>
+
+<details>
+<summary>9. What is the difference between apt remove and apt purge?</summary>
+
+Remove deletes the program and keeps its config files. Purge deletes the config too.
+</details>
+
+---
 
 **Next:** `interview-prep.md` (templates and likely follow-ups) and `cheatsheet.md`.

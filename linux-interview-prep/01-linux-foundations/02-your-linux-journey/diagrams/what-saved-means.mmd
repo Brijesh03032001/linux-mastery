@@ -1,0 +1,8 @@
+flowchart LR
+  classDef a fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef b fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef c fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef bad fill:#fdecec,stroke:#d64545,color:#6b1414
+  A["1. Program memory<br/>variables and your own buffers"]:::a -->|"write() returns"| B["2. Kernel page cache<br/>RAM that the OS owns"]:::b -->|"fsync() returns"| C["3. The disk<br/>still there after power loss"]:::c
+  A -.- N1["kill -9 loses only this"]:::bad
+  B -.- N2["Power loss or a kernel crash<br/>loses this too, unless fsync ran"]:::bad

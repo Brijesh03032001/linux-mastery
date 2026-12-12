@@ -40,5 +40,22 @@ Long-Term Support: Ubuntu LTS releases come every two years (April), standard su
 ## Do not
 Invent experience · list 20 tools · exceed 90 seconds · criticise other systems.
 
+## The ideas behind a typical story (Lesson 1.4, section 10)
+
+| Idea | One line |
+|---|---|
+| Failing service | `systemctl status`, then `journalctl -u`. Find the repeating error. `203/EXEC` = could not run the program. Fix the cause, not just the restart |
+| Exit code | 0 is success, anything else is failure. Tools read it, so scripts must set it honestly |
+| epoll | Register sockets once. The kernel reports only the ready ones |
+| Edge-triggered | Told only about new data. Read until `EAGAIN` |
+| TCP | Byte stream. Buffer per client, parse whole messages |
+| "Saved" | Program memory, then page cache after `write`, then disk after `fsync`. `kill -9` loses only the first |
+| SIGKILL | Cannot be caught, so no cleanup runs |
+| Strict snap | AppArmor, seccomp and namespaces. Access through interfaces |
+| `signed-by` | One key tied to one repository |
+| LTS | Every two years, five years standard support, more with Ubuntu Pro |
+| remove / purge | Remove keeps config. Purge deletes it |
+| QEMU / KVM | Emulate any machine / hardware speed for the same architecture |
+
 ## Status
-Needs **your** details. Send the workshop answers (Lesson 1.4, section 3) and I will write the final version.
+The method and the concepts are written. Your own finished answer lives in a private, local-only file (`my-answer.private.md`) with a few blanks that only you can fill.

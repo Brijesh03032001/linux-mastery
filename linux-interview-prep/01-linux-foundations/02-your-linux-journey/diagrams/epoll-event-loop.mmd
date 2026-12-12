@@ -1,0 +1,10 @@
+flowchart LR
+  classDef c fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef k fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef a fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  C1["Client 1"]:::c --> K1
+  C2["Client 2"]:::c --> K1
+  C3["Client 3"]:::c --> K1
+  K1["Sockets in the kernel<br/>(data arrives here)"]:::k --> R["READY LIST<br/>only sockets with data waiting"]:::k
+  I["INTEREST LIST<br/>every socket you registered<br/>once with epoll_ctl"]:::k -.-> R
+  R -->|"epoll_wait returns<br/>just the ready ones"| L["YOUR EVENT LOOP<br/>one thread<br/>1. read until EAGAIN<br/>2. add bytes to that client's buffer<br/>3. parse whole messages, reply"]:::a
