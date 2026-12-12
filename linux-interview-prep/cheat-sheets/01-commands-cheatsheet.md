@@ -60,59 +60,114 @@ These symbols are not part of any command. The **shell** reads them and acts on 
 
 ## Part C: How redirection and pipes work
 
-**The shell does both. The programs do not know.** Every process starts with three numbered channels:
+**The big idea in one line.** A program writes its results to *a place*. The shell decides what that place is. The program does not know and does not care.
 
-| Number | Name | Normally connected to |
-|---|---|---|
-| 0 | Standard input (stdin) | The keyboard |
-| 1 | Standard output (stdout) | The screen |
-| 2 | Standard error (stderr) | The screen |
+### The three places every program has
 
-A program such as `ls` just writes its list to channel 1. What channel 1 is connected to is decided before the program starts, and the **shell** decides it.
+| Place | Official name | Number | Normally it is |
+|---|---|---|---|
+| Where it reads from | standard input (stdin) | 0 | The keyboard |
+| Where it writes its results | standard output (stdout) | 1 | The screen |
+| Where it writes error messages | standard error (stderr) | 2 | The screen |
 
-### Redirection: `ls > out.txt`
+The numbers only matter for `2>` below. Everything else, just think "input place" and "output place".
 
-`ls` lists files. `>` means "send channel 1 to this file instead of the screen". `out.txt` is the file. So the whole line means "list the files, but put the list in `out.txt`".
+Picture `ls` as a clerk who writes a list on whatever board is put in front of him. Normally the board is your screen. The shell is the assistant who can slide a different board in front of the clerk (a file) before he starts. The clerk does exactly the same work either way.
 
-1. The shell reads the line and sees the `>`.
-2. The shell forks. The child is still a copy of the shell.
-3. The child opens `out.txt` (creating it, or emptying it if it exists) and connects channel 1 to that file.
-4. The child execs `ls`. Open channels survive an exec, so `ls` starts with channel 1 already pointing at the file.
-5. `ls` writes its list to channel 1. The text lands in the file and nothing appears on screen.
-6. The parent shell, which was waiting, shows the prompt again.
+### Redirection: change where the output goes
 
-This is why fork and exec are separate steps. The gap between them is where the shell sets this up.
-
-### Pipe: `ls | grep txt`
-
-`ls` lists files. `grep txt` prints only the lines that contain the text `txt`. The `|` means "connect the output of the left command to the input of the right command". So the line means "list the files, then keep only the ones with `txt` in the name".
+A real run, in a folder that holds `notes.txt`, `photo.jpg`, `report.txt` and `script.sh`:
 
 ```
 $ ls
 notes.txt   photo.jpg   report.txt   script.sh
 
+$ ls > out.txt
+(nothing appears on the screen)
+
+$ cat out.txt
+notes.txt
+out.txt
+photo.jpg
+report.txt
+script.sh
+```
+
+Read `ls > out.txt` as: **run `ls`, but put its output into the file `out.txt`**.
+
+Look closely: `out.txt` is inside its own list. The shell created the file *before* `ls` started looking. That is the clue that the shell prepares everything first and starts the program last.
+
+| Symbol | Meaning | Example |
+|---|---|---|
+| `>` | Put the output in a file, **replacing** what was there | `echo again > greeting.txt` |
+| `>>` | **Add** the output to the end of a file | `echo third >> greeting.txt` |
+| `<` | Read input from a file | `sort < names.txt` |
+| `2>` | Put the **error messages** in a file | `ls /nonexistent 2> err.txt` |
+
+Watch out: `>` replaces an existing file **without asking**. Try it in a scratch folder.
+
+Errors have their own place so they do not get mixed into your results. Real run:
+
+```
+$ ls /nonexistent
+ls: /nonexistent: No such file or directory
+(an error. It is shown on the screen)
+
+$ ls /nonexistent 2> err.txt
+(the screen stays quiet)
+
+$ cat err.txt
+ls: /nonexistent: No such file or directory
+```
+
+### Pipe: connect two programs
+
+Suppose you want only the names that contain `txt`. You could do it in two steps with a temporary file:
+
+```
+$ ls > list.txt
+$ grep txt list.txt
+notes.txt
+report.txt
+```
+
+A pipe does the same in one step, with no file left behind:
+
+```
 $ ls | grep txt
 notes.txt
 report.txt
 ```
 
-```
- ls  --channel 1-->  [ pipe ]  --channel 0-->  grep txt  --> screen
-      (writes)       (memory tube)     (reads)
-```
+Read `ls | grep txt` as: **take the output of `ls` and hand it to `grep txt` as its input**. `grep txt` keeps only the lines that contain the text `txt`.
 
-1. The shell asks the kernel for a **pipe**: a small in-memory tube with a write end and a read end.
-2. The shell forks twice, so there are two children.
-3. Child 1 connects its channel 1 (output) to the write end, then execs `ls`.
-4. Child 2 connects its channel 0 (input) to the read end, then execs `grep txt`.
-5. Both run **at the same time**. `ls` pours names into the tube, and `grep` reads them out and prints the matches. If the tube is full, `ls` pauses. If it is empty, `grep` waits.
-6. When `ls` finishes, the tube closes, `grep` sees the end of its input and exits. The shell waits for both, then shows the prompt.
+Picture a conveyor belt. Worker 1 (`ls`) puts names on the belt. Worker 2 (`grep`) takes them off and keeps only the ones with `txt`. The belt is the pipe. Both workers work **at the same time**.
 
-> **A small honest detail.** A program can tell whether its output is a terminal or not. That is why plain `ls` prints names in columns and `ls | cat` prints one name per line. It cannot tell which file or which program is on the other end.
+Another pipe, to count things: `ls | wc -l` prints how many names `ls` produced (`wc -l` counts lines).
 
-### Say it in an interview
+### What the shell does, in plain words
 
-> "Redirection and pipes are done by the shell, not by the programs. For `ls > out.txt`, the shell forks, and in the child it opens the file and connects standard output to it, then execs `ls`. So `ls` just writes to standard output and never knows it is a file. For a pipe, the shell asks the kernel for an in-memory pipe, starts both programs, and connects the first one's output to the second one's input."
+For `ls > out.txt`:
+
+1. The shell makes a copy of itself (this is `fork` from the last lesson).
+2. The copy opens `out.txt` and points its "output place" at the file.
+3. The copy turns into `ls` (this is `exec`). The output setting stays in place.
+4. `ls` writes its list. The text goes into the file. The original shell waits, then shows the prompt.
+
+For `ls | grep txt`:
+
+1. The shell makes the pipe: a small invisible tube in memory.
+2. The shell makes two copies of itself.
+3. Copy one points its output into the tube, then turns into `ls`. Copy two points its input at the other end of the tube, then turns into `grep txt`.
+4. Both run together. When `ls` finishes, `grep` sees there is nothing more coming, and finishes too. The shell shows the prompt.
+
+The "point the place somewhere else" step happens in the copy, between the fork and the exec. That gap is the reason fork and exec are two separate steps.
+
+### Say it in an interview (simple version)
+
+> "The shell does redirection and pipes, not the programs. A program just writes to standard output, which is the screen by default. For `ls > out.txt`, the shell opens the file and points the program's standard output at it before starting the program, so `ls` never knows. A pipe works the same way. The shell connects the output of the first program to the input of the second through a small in-memory tube, and both run at the same time."
+
+
 
 ---
 
