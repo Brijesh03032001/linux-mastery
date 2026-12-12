@@ -11,7 +11,7 @@ This directory prepares you for a purely theoretical Linux interview. Every topi
 1. Read [`00-roadmap/02-how-to-answer.md`](00-roadmap/02-how-to-answer.md) (15 minutes). It gives the answer shapes used everywhere.
 2. Work through the lessons in the order in [`00-roadmap/01-study-plan.md`](00-roadmap/01-study-plan.md).
 3. After each lesson, say the answer aloud, then check `interview-prep.md`.
-4. Revise from [`cheat-sheets/00-master-cheatsheet.md`](cheat-sheets/00-master-cheatsheet.md).
+4. Revise from [`cheat-sheets/00-master-cheatsheet.md`](cheat-sheets/00-master-cheatsheet.md). For the commands, use [`cheat-sheets/01-commands-cheatsheet.md`](cheat-sheets/01-commands-cheatsheet.md).
 5. Practise with the case studies and mock interviews.
 6. For Q17 (WSL), Q19 (OpenStack) and Q20 (FIPS), use [`00-roadmap/04-experience-questions-q17-q19-q20.md`](00-roadmap/04-experience-questions-q17-q19-q20.md): best sample answers and a 2-day plan.
 7. Send me your details for **Question 1** (your own Linux story), so I can write your final answer.
@@ -55,7 +55,7 @@ linux-interview-prep/
 ├── 08-virtualization-containers-cloud/  containers vs VMs, cloud, cloud-init, OpenStack, WSL
 ├── 09-open-source-and-community/      licenses, code of conduct
 ├── 10-security-and-compliance/        FIPS
-├── cheat-sheets/                      master cheat sheet (all 20 questions on one document)
+├── cheat-sheets/                      master cheat sheet (all 20 questions) and commands cheat sheet
 ├── case-studies/                      6 scenario walk-throughs
 ├── mock-interviews/                   3 practice runs
 └── tools/                             diagram renderer (render-diagrams.sh) and its config

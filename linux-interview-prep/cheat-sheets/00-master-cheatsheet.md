@@ -1,6 +1,6 @@
 # Master Cheat Sheet: All 20 Questions
 
-One screen per question. Each section has a one-sentence answer, the key facts and a link to the full lesson cheat sheet. For the questions word for word, see `00-roadmap/00-real-interview-questions.md`.
+One screen per question. Each section has a one-sentence answer, the key facts and a link to the full lesson cheat sheet. For the questions word for word, see `00-roadmap/00-real-interview-questions.md`. For every command used in the questions, see [`01-commands-cheatsheet.md`](01-commands-cheatsheet.md).
 
 ---
 
