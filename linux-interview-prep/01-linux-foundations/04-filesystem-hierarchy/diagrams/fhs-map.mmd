@@ -1,0 +1,45 @@
+flowchart TB
+  classDef set fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef sw fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef data fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef live fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+  classDef misc fill:#f4f4f4,stroke:#9a9a9a,color:#333
+  subgraph S["SOFTWARE: supplied by packages, not edited by hand"]
+    direction LR
+    usr["/usr<br/>programs, libraries, docs"]:::sw
+    bins["/bin /sbin /lib<br/>symlinks into /usr"]:::sw
+    ul["/usr/local and /opt<br/>software added by hand"]:::sw
+  end
+  subgraph C["SETTINGS: chosen by the administrator"]
+    direction LR
+    etc["/etc<br/>text configuration files for the whole system"]:::set
+  end
+  subgraph D["CHANGING DATA: grows while the system runs"]
+    direction LR
+    var["/var<br/>/var/log: logs<br/>/var/lib: app state"]:::data
+    home["/home<br/>people's files"]:::data
+    srv["/srv<br/>data served to others"]:::data
+    tmp["/tmp<br/>scratch space"]:::data
+  end
+  subgraph L["THE LIVE MACHINE: made by the kernel, rebuilt every boot"]
+    direction LR
+    proc["/proc<br/>processes, kernel"]:::live
+    sys["/sys<br/>devices, settings"]:::live
+    dev["/dev<br/>device files"]:::live
+    run["/run<br/>sockets, PID files"]:::live
+  end
+  subgraph B["BOOT FILES AND OTHER DISKS"]
+    direction LR
+    boot["/boot<br/>kernel, initramfs, GRUB"]:::misc
+    mnt["/mnt and /media<br/>attach other filesystems"]:::misc
+  end
+  usr ~~~ bins ~~~ ul
+  var ~~~ home ~~~ srv ~~~ tmp
+  proc ~~~ sys ~~~ dev ~~~ run
+  boot ~~~ mnt
+  S ~~~ C ~~~ D ~~~ L ~~~ B
+  style S fill:#ffffff,stroke:#cccccc
+  style C fill:#ffffff,stroke:#cccccc
+  style D fill:#ffffff,stroke:#cccccc
+  style L fill:#ffffff,stroke:#cccccc
+  style B fill:#ffffff,stroke:#cccccc
