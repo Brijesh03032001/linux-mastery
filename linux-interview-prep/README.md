@@ -63,11 +63,11 @@ linux-interview-prep/
 
 ## Your 20 interview questions and their lessons
 
-All lessons are written. Question 1 is a workshop that needs your own details.
+All lessons are written. For Question 1, your finished answer is kept in a private, local-only file (`my-answer.private.md`) that Git and the website never publish.
 
 | # | Question (short) | Lesson | Status |
 |---|---|---|---|
-| 1 | Your Linux / Ubuntu journey | [1.4](01-linux-foundations/02-your-linux-journey/lesson.md) | **Workshop: needs your input** |
+| 1 | Your Linux / Ubuntu journey | [1.4](01-linux-foundations/02-your-linux-journey/lesson.md) | Written (personal answer is private) |
 | 2 | Kernel vs shell | [1.1](01-linux-foundations/01-kernel-vs-shell/lesson.md) | Written |
 | 3 | 300 GB on a 256 GB machine | [2.1](02-memory-and-cpu/01-virtual-memory-and-swap/lesson.md) | Written |
 | 4 | LRU page tracking | [2.2](02-memory-and-cpu/02-page-replacement-and-lru/lesson.md) | Written |

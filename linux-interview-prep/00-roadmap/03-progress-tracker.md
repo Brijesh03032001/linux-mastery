@@ -10,7 +10,7 @@ The 20 real questions, word for word: [`00-real-interview-questions.md`](00-real
 
 | # | Topic | L | S | F |
 |---|---|---|---|---|
-| 1 | Your Linux journey (needs your details) | [ ] workshop | [ ] | [ ] |
+| 1 | Your Linux journey (personal answer is private) | [ ] | [ ] | [ ] |
 | 2 | Kernel vs shell | [x] | [ ] | [ ] |
 | 3 | 300 GB on 256 GB: virtual memory and swap | [x] | [ ] | [ ] |
 | 4 | Page replacement and LRU tracking | [x] | [ ] | [ ] |
@@ -78,7 +78,7 @@ Best sample answers, follow-ups and a 2-day plan: [`04-experience-questions-q17-
 
 ## The one open item
 
-**Question 1** needs your real details. Answer the workshop in `01-linux-foundations/02-your-linux-journey/lesson.md` (section 3) and I will write your final answer. I will not invent experience for you.
+**Question 1** is written. The method and the concepts are in `01-linux-foundations/02-your-linux-journey/lesson.md`, and your finished answer is in the private file `my-answer.private.md` next to it. A few blanks in that file can only be filled by you (for example which Ubuntu releases you tested on). I will not invent experience for you.
 
 ## Suggested pacing
 

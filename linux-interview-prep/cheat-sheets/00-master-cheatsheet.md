@@ -32,7 +32,7 @@ One screen per question. Each section has a one-sentence answer, the key facts a
 ---
 
 ## 1. Your journey
-Four beats: **start** (15 s) · **growth with one specific story** (30 s) · **Ubuntu now** (20 s) · **heading** (15 s). Only true things. Needs your details. [Cheat sheet](../01-linux-foundations/02-your-linux-journey/cheatsheet.md)
+Four beats: **start** (15 s) · **growth with one specific story** (30 s) · **Ubuntu now** (20 s) · **heading** (15 s). Only true things. Your answer is in a private file. [Cheat sheet](../01-linux-foundations/02-your-linux-journey/cheatsheet.md)
 
 ## 2. Kernel vs shell
 Kernel: ring 0, scheduling, memory, drivers, filesystems, network, security. Shell: ring 3 program, expands, `fork` + `exec` + `wait`. `cd` is a builtin. Root = UID 0, still user space. Crash: shell = one session, kernel = panic. [Cheat sheet](../01-linux-foundations/01-kernel-vs-shell/cheatsheet.md)
