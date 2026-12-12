@@ -258,7 +258,10 @@ const sidebar = [
     collapsed: true,
     items: topicsByModule[mod] || [],
   })),
-  { text: 'Cheat sheets', collapsed: true, items: [{ text: 'Master cheat sheet (all 20)', link: '/cheat-sheets/00-master-cheatsheet' }] },
+  { text: 'Cheat sheets', collapsed: true, items: [
+    { text: 'Master cheat sheet (all 20)', link: '/cheat-sheets/00-master-cheatsheet' },
+    { text: 'Commands cheat sheet', link: '/cheat-sheets/01-commands-cheatsheet' },
+  ] },
   { text: 'Case studies', collapsed: true, items: listFolder('case-studies', 'Case Study') },
   { text: 'Mock interviews', collapsed: true, items: listFolder('mock-interviews', 'Mock Interview') },
   { text: 'Teaching skill for other chats', link: '/SKILL-linux-teacher' },
@@ -342,7 +345,7 @@ ${qTable}
 2. **Close it** and explain the topic aloud.
 3. **Practise the narration**, the "Tell it like this" script.
 4. **Drill the follow-ups** on the Interview prep page, then review the Cheat sheet.
-5. **Revise** from the [master cheat sheet](/cheat-sheets/00-master-cheatsheet).
+5. **Revise** from the [master cheat sheet](/cheat-sheets/00-master-cheatsheet), and learn the commands from the [commands cheat sheet](/cheat-sheets/01-commands-cheatsheet).
 6. **Mark it up** as you go: [highlight the lines you keep forgetting and add a note](/about#highlights-and-notes), then review them all from the Notes button.
 
 *Honesty note: for the three "have you worked with..." questions (WSL, OpenStack, FIPS) and your own journey, the lessons give you knowledge. They never claim experience on your behalf.*

@@ -25,7 +25,13 @@ export default defineConfig({
       { text: 'Home', link: '/' },
       { text: 'Start here', link: '/about' },
       { text: 'The 20 questions', link: '/00-roadmap/00-real-interview-questions' },
-      { text: 'Cheat sheet', link: '/cheat-sheets/00-master-cheatsheet' },
+      {
+        text: 'Cheat sheets',
+        items: [
+          { text: 'Master cheat sheet (all 20)', link: '/cheat-sheets/00-master-cheatsheet' },
+          { text: 'Commands cheat sheet', link: '/cheat-sheets/01-commands-cheatsheet' },
+        ],
+      },
       { text: 'Case studies', link: '/case-studies/01-the-300gb-job' },
       { text: 'Mock interviews', link: '/mock-interviews/01-full-run-original-order' },
     ],
