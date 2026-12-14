@@ -18,3 +18,4 @@ backend/.pytest_cache/
 backend/*.db
 backend/.env
 .DS_Store
+.vercel
