@@ -1,0 +1,13 @@
+# Only the site's source is uploaded; Vercel installs and builds everything else.
+node_modules
+dist
+src/generated
+public/diagrams
+test-results
+playwright-report
+coverage
+backend/.venv
+backend/**/__pycache__
+backend/.pytest_cache
+privacy-terms.local.txt
+.vercel

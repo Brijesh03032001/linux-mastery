@@ -202,6 +202,21 @@ const routes = [
     `${c.name}: ${c.summary.replace(/\.$/, '')} · Linux Mastery Lab`,
     clip(`${c.summary} Usage: ${c.synopsis}. Examples, common mistakes and a terminal to try it.`),
   ]),
+  ...manifest.lessons.map((l) => [
+    `/cheatsheets/topic-${l.module}--${l.slug}`,
+    `Cheat sheet: ${l.number} ${l.title} · Linux Mastery Lab`,
+    `One-page cheat sheet for lesson ${l.number}, ${l.title}: the key ideas and commands, printable.`,
+  ]),
+  [
+    '/cheatsheets/master',
+    'Master cheat sheet · Linux Mastery Lab',
+    'Every interview topic on one page: the answer in one line and the facts behind it.',
+  ],
+  [
+    '/cheatsheets/commands',
+    'Commands cheat sheet · Linux Mastery Lab',
+    'The long Linux commands reference, on one printable page.',
+  ],
   ...[...new Set(commandIndex.map((c) => c.category))].map((cat) => [
     `/cheatsheets/cmd-${slugify(cat)}`,
     `${cat} cheat sheet · Linux Mastery Lab`,
