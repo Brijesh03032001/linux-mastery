@@ -1,0 +1,21 @@
+flowchart LR
+  classDef name fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef inode fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef data fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef sym fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+
+  subgraph HARD["HARD LINK: two names, one file"]
+    direction LR
+    N1["directory entry<br/>name: a.txt"]:::name --> I1["inode 1001<br/>owner, permissions, size,<br/>timestamps, link count = 2"]:::inode
+    N2["directory entry<br/>name: hard.txt"]:::name --> I1
+    I1 --> D1["data blocks<br/>original data"]:::data
+  end
+
+  subgraph SOFT["SYMBOLIC LINK: a separate small file that holds a path"]
+    direction LR
+    N3["directory entry<br/>name: a.txt"]:::name --> I2["inode 2001<br/>link count = 1"]:::inode
+    I2 --> D2["data blocks<br/>original data"]:::data
+    N4["directory entry<br/>name: soft.txt"]:::name --> I3["inode 2002<br/>type: symlink<br/>size: 5"]:::sym
+    I3 --> P["its content is the text:<br/>a.txt"]:::sym
+    P -. "kernel follows the path when you open soft.txt" .-> N3
+  end

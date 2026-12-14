@@ -1,0 +1,22 @@
+[project]
+name = "linux-mastery-lab-api"
+version = "0.1.0"
+description = "Optional sync backend for Linux Mastery Lab (local-first progress, notes and review state)"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "sqlalchemy>=2.0",
+  "alembic>=1.13",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.3",
+  "pyjwt>=2.8",
+  "email-validator>=2.1",
+  "uvicorn>=0.30",
+  "psycopg[binary]>=3.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

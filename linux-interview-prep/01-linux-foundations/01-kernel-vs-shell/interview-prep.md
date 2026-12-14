@@ -8,6 +8,18 @@
 
 ---
 
+## What a weak answer sounds like, and a strong one
+
+| | Weak (sounds memorised) | Strong (sounds understood) |
+|---|---|---|
+| Say | "The kernel is the core and the shell is the interface between the user and the kernel." | "The kernel is the privileged core that controls the hardware. The shell is an ordinary user-space program that starts other programs. Programs reach the kernel through system calls." |
+| Problem | It implies the shell has a special line to the kernel, gives no example, and invites "what do you mean by interface?" | Names the **privilege difference**, the **system call** link and the shell as an **ordinary program**, then proves it with an example |
+| Next question it invites | "Can you explain that more simply?" | "What is a system call?" (which you are ready for) |
+
+The strong answer is not longer. It is more specific.
+
+---
+
 ## 30-second answer
 
 > "Both are parts of how you use a Linux system, but they sit at different levels. The kernel is the core of the operating system. It runs with full privilege and manages the hardware: CPU scheduling, memory, devices, filesystems and networking. The shell is an ordinary user-space program, like Bash, that reads the commands you type, expands them, and starts other programs. The shell never touches hardware itself. When a program needs something, it makes a system call and the kernel does it. So if a shell crashes, you lose one session. If the kernel crashes, the whole machine goes down."

@@ -100,19 +100,62 @@ Here is the answer to "how can a program use more memory than I have?"
 
 ## 5. What a page fault really is
 
-A page fault is not an error. It is how the CPU asks the kernel for help with a page that is not currently mapped to RAM.
+A page fault is not an error. It is how the CPU asks the kernel for help with a page that is not currently mapped to RAM. To understand it, start with a hotel.
+
+### 5.1 Booking a room versus sleeping in it
+
+You phone a hotel and book a room for a year. The hotel only writes your name in its booking book. **No room is prepared yet.** The first night you walk in, staff find a free room, **clean it until it is empty**, give you the key and note the room number. Every later night, you just walk in.
+
+| In the hotel | In the computer |
+|---|---|
+| Booking a room | The program **asks for memory** (`malloc`). The kernel only records "these addresses are valid" and uses **no RAM** |
+| The first night you walk in | The **first touch**: the first time the program reads or writes that page |
+| Staff preparing the room | The **page fault**, handled by the kernel |
+| Cleaning the room until it is empty | **Zero-filling** a frame (setting all of its 4 KB to 0) |
+| The key and the room number | The **page-table entry** |
+| Every later night | Normal fast access, **no fault** |
+
+Why zero-fill? The frame may have held **another program's data** a moment ago, such as a password. Wiping it to zeros before handing it over means nothing leaks between programs. It also means brand-new memory always reads as 0.
+
+### 5.2 The same story as a timeline
+
+| Moment | What happens | RAM used |
+|---|---|---|
+| The program asks for 300 GB | The kernel records "valid". The page table has no entries yet | 0 |
+| The program touches a byte in page 1 for the **first time** | No page-table entry, so the CPU stops and calls the kernel: a **page fault** | 0 |
+| The kernel handles it | It takes a free frame, **fills it with zeros**, and records "page 1 lives in frame 237" | 4 KB |
+| The CPU retries | The access works. The program never noticed | 4 KB |
+| The program touches page 1 again | An entry exists, so **no fault** | 4 KB |
+
+**Demand paging** is exactly this: a page gets a real frame **only when it is touched**, not when it is requested. Asking for 300 GB is therefore cheap, and only the pages actually used consume RAM.
 
 ![The path of a memory access, including the page fault](diagrams/page-fault-flow.png)
 
-There are three outcomes worth knowing:
+### 5.3 Measured on a real machine
 
-| Kind | What happened | Cost |
-|---|---|---|
-| **Minor fault** | The page is valid and available without disk I/O, for example a first touch that needs a zero-filled frame, or a file page already in the page cache. | Microseconds |
-| **Major fault** | The data must be read from disk: from swap, or from a file not yet cached. | Roughly 100 µs on an NVMe SSD, around 10 ms on a spinning disk |
-| **Invalid fault** | The address is not in any valid mapping. The kernel sends the process `SIGSEGV`. | The process dies: "segmentation fault" |
+On a Mac with 16 KB pages, a program asked for 1 GB, then did three things:
 
-The third row explains the error you have seen. A segmentation fault is a page fault the kernel could not honour.
+```
+1. READ a byte never written:  value 0 (zero-filled), 1 fault
+2. FIRST touch, 8,192 pages:    8,191 faults, 0 major, ~4.0 us/page
+3. SECOND touch, same pages:        0 faults, 0 major, ~1.0 us/page
+```
+
+One fault per page on the first touch, none on the second, and about four times faster. (`us` means microseconds.) That is demand paging, measured. (The numbers differ per machine. The pattern does not.)
+
+### 5.4 Minor, major and invalid faults: one question tells them apart
+
+When a fault happens, the kernel asks: **"Do I have to read from the disk to fix this?"**
+
+| | **Minor fault** | **Major fault** | **Invalid fault** |
+|---|---|---|---|
+| The question | No disk read needed | Yes, read from disk | Is this address allowed at all? No |
+| Picture | A fresh blank sheet from the drawer on your desk | Walking to the warehouse | Asking for something that does not exist |
+| Examples | **First touch of new memory** (a zero-filled frame). Or the data is **already in RAM** and only needs linking to this program, such as library code another program already loaded | **Swap-in** of a page moved out earlier. Or a **file page not in memory yet** | An address in no valid mapping |
+| Cost | About a microsecond or a few | About 100 microseconds (NVMe SSD) to 10 milliseconds (spinning disk) | The process is killed |
+| Result | The program barely notices | The program sleeps while the disk works | `SIGSEGV`: a "segmentation fault" |
+
+So a segmentation fault is simply a page fault the kernel **refused** to fix.
 
 If there is no free frame when the kernel needs one, it must first **reclaim** one: pick a page that has not been used recently, write it out if necessary, and reuse its frame. How it picks is the whole of Lesson 2.2.
 

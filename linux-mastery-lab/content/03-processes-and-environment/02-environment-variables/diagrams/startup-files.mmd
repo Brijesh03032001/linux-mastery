@@ -1,0 +1,16 @@
+flowchart TD
+  classDef sys fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef usr fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef q fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+
+  A(["A new Bash shell starts"]) --> B{"Login shell?<br/>(ssh login, console login, bash -l)"}
+  B -- "yes" --> L1["/etc/profile<br/>(and /etc/profile.d/*.sh)"]:::sys
+  L1 --> L2["First that exists:<br/>~/.bash_profile, ~/.bash_login, ~/.profile"]:::usr
+  L2 --> L3["On Ubuntu, ~/.profile loads ~/.bashrc<br/>if the shell is Bash"]:::usr
+  B -- "no" --> D{"Interactive?<br/>(a terminal window you type in)"}
+  D -- "yes" --> I1["/etc/bash.bashrc (Debian and Ubuntu)"]:::sys
+  I1 --> I2["~/.bashrc"]:::usr
+  D -- "no: running a script" --> S["Reads none of these.<br/>Gets only the inherited environment<br/>(plus BASH_ENV if set)"]:::q
+  L3 --> I2
+
+  Z["Separately: /etc/environment is read by PAM at login<br/>(plain KEY=value lines, no shell syntax).<br/>systemd services use Environment= and EnvironmentFile= instead."]:::sys

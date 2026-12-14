@@ -26,7 +26,7 @@ The real questions, word for word, live in [`00-real-interview-questions.md`](00
 | 1.1 | Kernel vs shell | Q2 | High |
 | 1.2 | Boot process and init | Supports Q8, Q14 | Medium |
 | 1.3 | Filesystem hierarchy | Supports Q11, Q16 | Medium |
-| 1.4 | Your Linux journey | Q1 (you supply the real story) | High |
+| 1.4 | Your Linux journey | Q1 (your story, plus the ideas behind it) | High |
 
 ### Phase 2: Memory and CPU
 | Order | Lesson | Covers | Priority |
@@ -120,10 +120,10 @@ The real questions, word for word, live in [`00-real-interview-questions.md`](00
 
 ## Status
 
-All 20 interview-question lessons, all 14 supporting lessons, 6 case studies, 3 mock interviews and the master cheat sheet are written. The only open item is Question 1.
+All 20 interview-question lessons, all 14 supporting lessons, 6 case studies, 3 mock interviews and the master cheat sheet are written. Question 1 is written too, and only a few personal blanks remain.
 
 ## Open items that need you
 
 1. **Interview date.** Needed to set pace. Without it, treat each phase as one study session of 1 to 2 hours.
-2. **Question 1 (your journey).** I can build the answer structure, but only you know what you have done with Linux and Ubuntu. I will not invent experience.
+2. **Question 1 (your journey).** Written from your own documents, in a private file. A few details only you know (for example which Ubuntu releases you tested on) are left as blanks, because I will not invent experience.
 3. **Questions 17, 19, 20 (WSL, OpenStack, FIPS).** These are "have you worked with" questions. The lessons will give you the knowledge. You decide honestly what to say about hands-on use. See `02-how-to-answer.md`.

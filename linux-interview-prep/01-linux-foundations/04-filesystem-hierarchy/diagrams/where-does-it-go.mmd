@@ -1,0 +1,13 @@
+flowchart LR
+  classDef q fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef a fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  Q1{"A SETTING that an<br/>admin edits?"}:::q -->|yes| A1["/etc"]:::a
+  Q1 -->|no| Q2{"A PROGRAM or LIBRARY<br/>from a package?"}:::q
+  Q2 -->|yes| A2["/usr<br/>(your own: /usr/local or /opt)"]:::a
+  Q2 -->|no| Q3{"LIVE status, rebuilt<br/>at every boot?"}:::q
+  Q3 -->|yes| A3["/run<br/>(kernel-made: /proc /sys /dev)"]:::a
+  Q3 -->|no| Q4{"A PERSON'S<br/>own file?"}:::q
+  Q4 -->|yes| A4["/home"]:::a
+  Q4 -->|no| Q5{"DATA that grows and<br/>must survive reboot?"}:::q
+  Q5 -->|yes| A5["/var<br/>(/var/log logs, /var/lib state)"]:::a
+  Q5 -->|no| A6["/tmp<br/>(scratch, may be deleted)"]:::a

@@ -1,7 +1,17 @@
 # Lesson 1.1: The Kernel and the Shell
 
 > **Interview question (Q2):** "What is the difference between the Linux kernel and the Linux shell?"
-> **Priority:** High. **Reading time:** about 25 minutes.
+> **Priority:** High (asked directly). **Reading time:** about 30 minutes.
+>
+> **What the interviewer is really testing:** not whether you can recite two definitions, but whether you know that **the shell is an ordinary program with no special powers**, that **only the kernel touches the hardware**, and that programs reach the kernel through **system calls**. One concrete example is what separates a strong answer from a memorised one.
+
+## The whole answer in three sentences
+
+1. The **kernel** is the privileged core of the operating system. It controls the hardware: CPU time, memory, disks and networking.
+2. The **shell** is an ordinary program that reads the commands you type and starts other programs.
+3. Programs reach the kernel only through **system calls**, which is the one controlled door into it.
+
+Everything else in this lesson is the reasoning behind those three sentences, and the examples that prove them.
 
 ## What you will be able to do after this lesson
 
@@ -34,6 +44,41 @@ Where the analogy breaks: a hotel has one concierge, but a Linux system can run 
 Here is the same picture drawn for a real Linux system. Read it from top to bottom. Notice that the shell sits in the same box as ordinary programs, and that everything crosses the same single door to reach the kernel.
 
 ![The layers of a Linux system: user space, the system call door, the kernel, and the hardware](diagrams/layers.png)
+
+### See it on your own computer (2 minutes)
+
+You do not need Linux for this. Your Mac is Unix-based, so it shows the same split. Open Terminal and run these. The output below is real, from a Mac.
+
+```
+$ uname -sr                  # the KERNEL: name, version
+Darwin 27.2.0
+
+$ echo $0                    # which SHELL you are using
+/bin/zsh
+
+$ ps -p $$ -o pid,ppid,comm  # the shell is a normal process
+  PID  PPID COMM
+85601 73083 /bin/zsh
+
+$ ls -l /bin/zsh             # and a plain file on disk
+-rwxr-xr-x ... wheel  2045440 ... /bin/zsh
+
+$ type cd ls                 # cd is built in, ls is separate
+cd is a shell builtin
+ls is /bin/ls
+```
+
+What each line proves:
+
+| Command | What it shows |
+|---|---|
+| `uname -sr` | The **kernel** has a name and a version number. (On your Mac it prints `Darwin`, which is the name of macOS's operating-system core, whose kernel is called XNU. On Ubuntu it prints `Linux 6.x.x-generic`.) |
+| `echo $0` | The **shell** is a separate thing, and you can name it. (On Ubuntu this prints `bash`, or `-bash` for a login shell.) |
+| `ps -p $$ ...` | The shell has a **PID like any other program**. It has no special rank |
+| `ls -l /bin/zsh` | The shell is an **ordinary executable file**, about 2 MB. You could delete or replace it |
+| `type cd ls` | Some commands live **inside the shell** (`cd`), and others are **separate programs** (`ls`) |
+
+The kernel has a version number, and the shell has a process ID and a file. That is already the whole difference between them.
 
 ---
 
@@ -158,11 +203,12 @@ Think of it as the shell cloning itself. The clone changes jobs and goes off to 
 
 ### 3.6 Redirection and pipes are done by the shell
 
-When you type `ls > out.txt`, the shell opens `out.txt`, connects it to the child's standard output, and only then runs `ls`. `ls` has no idea that its output goes to a file. It just writes to "standard output".
+The shell decides **where a program's output goes before the program starts**. The program never knows.
 
-When you type `ls | grep txt`, the shell asks the kernel for a **pipe** (an in-memory channel), starts both programs, and connects the output of the first to the input of the second.
+- `ls > out.txt` means "run `ls`, but put its output in the file `out.txt` instead of the screen". The shell opens the file and points the program's output at it, then starts `ls`. To `ls`, nothing changed. It just writes its list as usual.
+- `ls | grep txt` means "give the output of `ls` to `grep txt` as its input". The shell asks the kernel for a **pipe**, a small in-memory tube, and connects the two programs to it. Both run at the same time.
 
-These are shell features, but they are built from kernel system calls (`open`, `pipe`, `dup2`). Again: the shell orchestrates, the kernel does the work.
+These are shell features, but they are built from kernel system calls (`open`, `pipe`, `dup2`). Again: the shell orchestrates, and the kernel does the work. A step-by-step version with real output is in Part C of the [commands cheat sheet](../../cheat-sheets/01-commands-cheatsheet.md).
 
 ### 3.7 Varieties of shell
 
@@ -230,7 +276,7 @@ exit_group(0)                               = ?
 | Replaceable while running | No. A new kernel normally needs a reboot (live patching can fix some bugs) | Yes. Type `zsh` and you are in a different shell |
 | If it crashes | Kernel panic: the whole system stops | Only that session ends; the rest of the system keeps running |
 | Where the file lives | `/boot/vmlinuz-*` | `/usr/bin/bash` |
-| Examples | Linux (also XNU on macOS, NT on Windows) | bash, zsh, dash, fish |
+| Examples | Linux (also XNU inside macOS's Darwin, and NT on Windows) | bash, zsh, dash, fish |
 
 ---
 

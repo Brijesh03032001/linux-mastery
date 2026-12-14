@@ -1,0 +1,22 @@
+flowchart TB
+  classDef hw fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef host fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef guest fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef app fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+
+  subgraph VM["VIRTUAL MACHINES: each has its own kernel"]
+    direction TB
+    VA1["App A + libraries"]:::app --> VG1["Guest OS with its OWN kernel"]:::guest
+    VA2["App B + libraries"]:::app --> VG2["Guest OS with its OWN kernel"]:::guest
+    VG1 --> VH["Hypervisor (KVM, Xen, Hyper-V, ESXi)<br/>presents virtual hardware"]:::host
+    VG2 --> VH
+    VH --> VHW["Physical hardware"]:::hw
+  end
+
+  subgraph CT["CONTAINERS: all share the host kernel"]
+    direction TB
+    CA1["App A + libraries<br/>(isolated by namespaces, limited by cgroups)"]:::app --> CR["Container runtime<br/>(containerd, runc, Docker, LXD)"]:::host
+    CA2["App B + libraries<br/>(isolated by namespaces, limited by cgroups)"]:::app --> CR
+    CR --> CK["ONE shared host kernel (Linux)"]:::host
+    CK --> CHW["Physical hardware"]:::hw
+  end

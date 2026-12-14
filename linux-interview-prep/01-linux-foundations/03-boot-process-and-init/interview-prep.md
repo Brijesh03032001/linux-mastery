@@ -2,11 +2,14 @@
 
 ## Likely questions and answers
 
+**Q. Why does booting need so many stages?**
+At power-on the CPU can only run the firmware. Each stage is only clever enough to load the next, more capable one: firmware finds the bootloader, the bootloader understands filesystems and loads the kernel, and the kernel takes over the hardware. It is a chain, and that is where the word "bootstrap" comes from.
+
 **Q. Walk me through what happens when a Linux machine boots.**
 Firmware (UEFI or BIOS) tests hardware and finds a boot device. It starts the bootloader (GRUB), which loads a kernel and an initramfs into memory. The kernel initialises, and the initramfs loads drivers needed to mount the real root filesystem. The kernel then starts `/sbin/init`, which is systemd as PID 1, and it starts services until it reaches the default target.
 
 **Q. What is initramfs and why is it needed?**
-A small temporary root filesystem loaded into RAM, holding drivers and tools to reach the real root: RAID, LVM, encrypted disks, network storage, NVMe or virtio. The kernel cannot mount a root that needs modules it does not have built in.
+A small temporary root filesystem loaded into RAM, holding drivers and tools to reach the real root: RAID, LVM, encrypted disks, network storage, NVMe or virtio. The kernel cannot mount a root that needs modules it does not have built in. It breaks a chicken-and-egg loop: the driver needed to read the root disk is normally stored on that disk.
 
 **Q. What is GRUB?**
 The bootloader on most Linux systems. It presents a menu, loads the kernel and initramfs, and passes kernel parameters. Its configuration is generated: change `/etc/default/grub` and run `update-grub`.
@@ -22,6 +25,9 @@ The first user-space process, started by the kernel (`/sbin/init`, systemd on Ub
 
 **Q. How is boot different in a container?**
 There is no firmware, bootloader, kernel or full init. The runtime starts a process in new namespaces on the host's kernel.
+
+**Q. A machine will not boot. How do you decide where it failed?**
+Boot is a chain, so the last thing on screen tells you the stage. "No bootable device" means firmware. A `grub>` prompt means the bootloader. A kernel panic about mounting the root, or an `(initramfs)` prompt saying a device does not exist, means the kernel or initramfs cannot reach the root disk. Emergency mode or a long "start job" wait means systemd, often a bad `/etc/fstab` entry. `journalctl -xb` shows why.
 
 **Q. How do you see what happened during boot?**
 `journalctl -b`, `dmesg`, `systemd-analyze blame` and `critical-chain`.
@@ -42,5 +48,6 @@ systemd targets giving a minimal shell: rescue mounts filesystems and starts bas
 | "Installed kernel is running kernel." | "Only after reboot." |
 | "Containers boot quickly." | "They do not boot, they start a process." |
 
-## Narration (50 seconds)
-See the lesson, section 6.
+## Narration (30 and 60 seconds)
+
+See the lesson, section 10. End with "which starts systemd as PID 1", so the natural next question is Q8, "What is systemd?".

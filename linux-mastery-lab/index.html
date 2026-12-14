@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Linux Mastery Lab: learn Linux by doing</title>
+    <meta
+      name="description"
+      content="Learn Linux and operating-system engineering through clear lessons, animated simulators and hands-on labs in a simulated shell."
+    />
+    <meta name="theme-color" content="#f2f2f2" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      ;(function () {
+        try {
+          var p = localStorage.getItem('lml-theme') || 'system'
+          var t =
+            p === 'system' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : p
+          document.documentElement.dataset.theme = t
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Linux Mastery Lab needs JavaScript for its simulators and labs.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -26,6 +26,73 @@ That is the trade-off between static and shared libraries: **self-containment ve
 
 ---
 
+### See it on a real machine, and where you meet it
+
+Start with a program you did not write the printing code for. This is a complete program that prints "hello":
+
+```c
+#include <stdio.h>
+int main(void){ printf("hello\n"); return 0; }
+```
+
+You wrote 2 lines, but the code that actually prints text (`printf`) is **hundreds of lines**. You did not write them. They live in a **library**: a collection of ready-made code that many programs borrow. The only question is **how your program gets that code**. There are exactly two ways, and they are the two kinds of library.
+
+Real results from a Mac (the same idea applies on Linux with different tool names):
+
+```
+$ ls -l hello
+33432 bytes  hello          <- small: no printing code inside
+
+$ nm hello | grep printf
+         U _printf          <- U = UNDEFINED: a note saying
+                               "I need printf from elsewhere"
+
+$ otool -L hello            (on Linux: ldd hello)
+    /usr/lib/libSystem.B.dylib   <- "elsewhere" is this file
+```
+
+So the program contains only a **note** ("I need `printf`") and the **name of the file** that has it. That is a **shared library**. The code is loaded from that file **when the program starts**.
+
+**The two ways, side by side**
+
+| | **Static** | **Shared** |
+|---|---|---|
+| How the program gets `printf` | The code is **copied into** the program when it is built | The program keeps a **note**, and loads the code from a separate file when it **runs** |
+| File | `libfoo.a` | `libfoo.so` on Linux, `.dylib` on a Mac, `.dll` on Windows |
+| Needs the library file at run time? | **No**, it is inside | **Yes** |
+
+**Many programs, one library.** On this Mac, **709 of the 970** compiled programs I checked in `/bin` and `/usr/bin` point to the **same** library file:
+
+```
+$ otool -L /bin/ls /bin/cat /bin/echo
+/bin/ls:    libutil.dylib   libncurses.5.4.dylib   libSystem.B.dylib
+/bin/cat:   libSystem.B.dylib
+/bin/echo:  libSystem.B.dylib
+```
+
+If each program carried its own copy, a 2 MB library used by 700 programs would take about 1.4 GB. Shared, it is **one** 2 MB file (illustrative sizes). On Linux the same role is played by the C library, `libc.so.6`, which nearly every program uses. `ldd /bin/ls` shows it.
+
+**Proof that the difference is real.** I built the same program twice, then moved the library file away. The static program still ran (the code was inside). The shared one crashed with "Library not loaded", because it needed the file at run time.
+
+**Where you meet this in real life**
+
+| Where | What it is |
+|---|---|
+| A Windows error "`VCRUNTIME140.dll` was not found", or an installer that adds "Visual C++ Redistributable" | `.dll` files are Windows **shared libraries**. The program needed one that was not installed |
+| Linux: `error while loading shared libraries: libfoo.so.1: cannot open shared object file` | The same problem on Linux. The program needs a `.so` file the loader cannot find |
+| **A security patch to OpenSSL** (`libssl`) | `curl`, `git`, `apt` and Python all use it. Because it is **shared**, the distribution fixes **one file** and every program benefits. (After a fix, running services must be restarted to load the new file.) With **static** linking, every one of those programs would need rebuilding |
+| Python's `import _socket` | Python loads `.../lib-dynload/_socket...so` **only when you import it**. A shared library used as a **plugin** |
+| A Go tool built as **one single file** you download and run | Go makes it easy to build a **static** binary, so it needs nothing installed |
+| A Docker image `FROM scratch` containing one program | Static: there is no operating system inside to provide libraries |
+| BusyBox in rescue and early-boot tools (Lesson 1.2) | Static, because the normal libraries may not exist yet |
+
+**One-sentence versions**
+
+- **Shared library:** a separate file that a program loads when it runs, and that many programs use.
+- **Static library:** code that is copied into the program when it is built.
+
+---
+
 ## 2. What a library is
 
 A **library** is a collection of compiled, reusable code (functions for maths, networking, encryption, drawing). Programs call library functions instead of rewriting them. The C library itself, **glibc**, is the library nearly every Linux program uses.

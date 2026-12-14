@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant Sh as Shell
+  participant Cat as cat (user space)
+  participant K as Kernel
+  participant Disk as Disk or page cache
+  participant Term as Terminal
+
+  Sh->>K: fork + execve("/usr/bin/cat")
+  K-->>Cat: cat is loaded and starts
+  Cat->>K: openat("/etc/hostname")
+  Note over K: checks permissions,<br/>finds the file through the filesystem
+  K-->>Cat: file descriptor 3
+  Cat->>K: read(3, ...)
+  K->>Disk: fetch the bytes
+  Disk-->>K: "ubuntu-dev" and a newline
+  K-->>Cat: 11 bytes copied into cat's memory
+  Cat->>K: write(1, ...)
+  K->>Term: bytes appear on screen
+  Cat->>K: exit(0)
+  K-->>Sh: wait() returns, new prompt
+  Note over Sh: The shell never touched the file.

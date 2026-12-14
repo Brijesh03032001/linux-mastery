@@ -1,0 +1,8 @@
+dist
+node_modules
+src/generated
+public/diagrams
+backend/.venv
+playwright-report
+test-results
+content

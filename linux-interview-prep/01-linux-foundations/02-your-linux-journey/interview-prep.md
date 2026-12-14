@@ -6,7 +6,7 @@
 
 **Type:** personal, open. It sets the tone. The interviewer will build follow-ups from whatever you say.
 
-**Status:** this answer needs **your real details**. Nothing below is a claim about you. The templates have blanks. Send me your workshop answers (Lesson 1.4, section 3) and I will write the finished version.
+**Status:** the templates below are generic and contain no claim about anyone. A finished, personal answer is kept in a private file (`my-answer.private.md`), which is never published. The technical follow-ups at the end of this page are answered in Lesson 1.4, section 10.
 
 ---
 
@@ -67,6 +67,45 @@ A true, specific reason: Ubuntu's presence in cloud and server, open-source miss
 
 **Q. What do you want to learn next?**
 A specific, believable direction: for example systemd internals, networking, containers and LXD, or Kubernetes.
+
+---
+
+## Technical follow-ups a Linux story can trigger
+
+Prepare the ones that match what you actually mention. Each answer is deliberately short. The full explanation is in Lesson 1.4, section 10.
+
+**Q. A service keeps failing. How do you investigate?** (10.1)
+`systemctl status` to see how it ended, then `journalctl -u NAME -b` to read the history. Count which error repeats. Check the exit line: `203/EXEC` means systemd could not run the program (path, execute bit), a status in the 200s means it failed while preparing. Check the service user's permissions along the whole path with `namei -l`. Fix the root cause, then confirm the failures stop recurring. `Restart=on-failure` is a safety net, not a fix.
+
+**Q. Why should a script exit non-zero on failure?** (10.2)
+Other tools, such as `&&`, CI and systemd, decide success from the exit code. A script that prints an error but exits 0 looks like a success.
+
+**Q. What is epoll, and why use it?** (10.3)
+A Linux mechanism where you register sockets once and the kernel reports only the ready ones. One thread can serve many clients without blocking, and it scales better than `select` or `poll`, which rescan the whole list.
+
+**Q. Level-triggered versus edge-triggered?** (10.3)
+Level: you are told whenever data is still available. Edge: you are told only when something new arrives, so you must read until `EAGAIN` or you can hang with unread data.
+
+**Q. Why can one TCP read return half a message?** (10.3)
+TCP is a byte stream with no message boundaries. Keep a buffer per client and parse only complete messages.
+
+**Q. If the server restarts correctly after `kill -9`, is the data durable?** (10.4)
+No. It shows that saved state is recovered after a process death. Power loss needs `fsync`, and writes after the last save, or an interrupted save, are not covered.
+
+**Q. What does strict snap confinement mean?** (10.5)
+The snap is sandboxed by AppArmor, seccomp and namespaces. It reaches resources only through interfaces (plugs connected to slots). Classic confinement is full access. Devmode logs violations instead of blocking them.
+
+**Q. What does `signed-by` do?** (10.5)
+It ties a signing key file to one repository, instead of adding the key to the global keyring, where it could vouch for any repository.
+
+**Q. Why test an install, upgrade and removal on two LTS releases?** (10.6)
+Library and tool versions differ between releases (glibc, OpenSSL, Python, systemd), so a package that works on one can fail on another.
+
+**Q. `apt remove` versus `apt purge`?** (10.6)
+Remove deletes the program and keeps its config files. Purge removes the config too.
+
+**Q. QEMU versus KVM?** (10.7)
+QEMU emulates machines or runs foreign-architecture programs. KVM is the kernel feature that lets QEMU use hardware virtualisation for near-native speed, but only when the guest and host architectures match.
 
 ---
 

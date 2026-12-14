@@ -1,0 +1,13 @@
+flowchart LR
+  classDef fw fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef kn fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef us fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef pw fill:#f4f4f4,stroke:#777,color:#222
+  P["POWER ON<br/>CPU runs the first code<br/>stored on the motherboard"]:::pw
+  A["1. FIRMWARE<br/>UEFI or BIOS<br/><br/>JOB: check hardware,<br/>find a boot disk<br/>LIMIT: reads only<br/>very simple files"]:::fw
+  B["2. BOOTLOADER<br/>GRUB<br/><br/>JOB: show the menu, load<br/>kernel and initramfs into RAM<br/>LIMIT: runs no services,<br/>manages nothing"]:::fw
+  C["3. KERNEL<br/><br/>JOB: take control of<br/>CPU, memory, devices<br/>LIMIT: cannot reach the<br/>real root disk yet"]:::kn
+  D["4. INITRAMFS<br/><br/>JOB: load drivers, unlock<br/>disks, mount the real root<br/>LIMIT: temporary, thrown<br/>away afterwards"]:::kn
+  E["5. SYSTEMD<br/>PID 1<br/><br/>JOB: start every service<br/>in the right order<br/>until the target is reached"]:::us
+  F["6. READY<br/><br/>login prompt,<br/>SSH, your<br/>applications"]:::us
+  P --> A --> B --> C --> D --> E --> F

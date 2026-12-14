@@ -1,0 +1,8 @@
+stateDiagram-v2
+  direction TB
+  [*] --> Hot: first touch, page fault gives it a frame
+  Hot --> Cold: not touched for a while
+  Cold --> Hot: touched again, accessed bit set
+  Cold --> Swapped: memory is low, kswapd evicts it
+  Swapped --> Hot: program touches it, major page fault, read from swap
+  Swapped --> [*]: process exits, swap slot freed

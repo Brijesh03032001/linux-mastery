@@ -2,6 +2,9 @@
 *.jpeg
 *.jpg
 *.docx
+*.pdf
+# Your personal answers (local only, never published)
+*.private.md
 
 # Generated and local files
 node_modules/

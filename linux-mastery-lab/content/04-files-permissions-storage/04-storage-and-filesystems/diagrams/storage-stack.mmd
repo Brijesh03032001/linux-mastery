@@ -1,0 +1,16 @@
+flowchart TB
+  classDef hw fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef part fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef fs fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef mnt fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+  classDef warn fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+
+  D["DISK or cloud volume<br/>/dev/nvme1n1  (appears in lsblk)"]:::hw
+  D --> P["Optional PARTITIONS<br/>/dev/nvme1n1p1<br/>(or the whole disk is used)"]:::part
+  P -.-> L["Optional LVM layer<br/>physical volume, volume group, logical volume<br/>(resize and combine disks)"]:::part
+  P --> F["FILESYSTEM<br/>ext4, xfs ... created ONCE with mkfs<br/>(this ERASES what was there)"]:::fs
+  L --> F
+  F --> M["MOUNT POINT<br/>mount /dev/nvme1n1p1 /data<br/>the filesystem appears as the directory /data"]:::mnt
+  M --> FS["/etc/fstab line (by UUID)<br/>so it is mounted again at every boot"]:::mnt
+  W["An EXISTING volume with data already has a filesystem.<br/>MOUNT it. Do NOT run mkfs on it."]:::warn
+  F -.-> W
