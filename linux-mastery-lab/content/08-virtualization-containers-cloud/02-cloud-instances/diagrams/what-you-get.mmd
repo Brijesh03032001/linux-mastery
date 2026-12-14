@@ -1,0 +1,17 @@
+flowchart TB
+  classDef hw fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef hv fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef vm fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef ct fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef q fill:#f3eefc,stroke:#7a5cd6,color:#2d1b69
+
+  Q(["You click 'Launch instance'"]):::q
+  Q --> I["DEFAULT: a virtual machine<br/>(EC2 instance, Google Compute Engine VM, Azure VM, OpenStack Nova server)"]:::vm
+  I --> H["Runs on the provider's hypervisor, on shared physical hosts<br/>(AWS Nitro is KVM-based, GCE uses KVM, Azure uses Hyper-V)"]:::hv
+  H --> P["Physical server"]:::hw
+
+  Q --> B["OPTION: bare metal<br/>(for example EC2 .metal): the whole server, no hypervisor layer for you"]:::hw
+
+  Q --> C["Managed CONTAINER services are a different product"]:::q
+  C --> C1["You run containers inside VMs you manage<br/>(ECS or EKS on EC2, GKE nodes)"]:::ct
+  C --> C2["Or the provider hides the VM<br/>(AWS Fargate and Lambda run on Firecracker microVMs, so still VM isolation)"]:::ct

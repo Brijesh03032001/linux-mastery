@@ -1,0 +1,14 @@
+sequenceDiagram
+  autonumber
+  participant C as Client, holds the PRIVATE key (~/.ssh/id_ed25519)
+  participant S as Server, holds the PUBLIC key (~/.ssh/authorized_keys)
+
+  Note over C,S: The encrypted channel already exists.
+  C->>S: I want to log in as user asha. Here is my public key.
+  S->>S: is this public key listed in asha's authorized_keys?
+  S->>C: yes, prove you own the matching private key
+  C->>C: sign data that includes the session ID with the PRIVATE key
+  C->>S: here is the signature
+  S->>S: verify the signature with the public key
+  S->>C: authenticated. Start the session
+  Note over C,S: The private key never leaves the client. No secret is sent. Password guessing is not possible.

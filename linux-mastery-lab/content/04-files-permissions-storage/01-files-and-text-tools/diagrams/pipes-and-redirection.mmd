@@ -1,0 +1,15 @@
+flowchart LR
+  classDef cmd fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef io fill:#f4f4f4,stroke:#9a9a9a,color:#333
+  classDef file fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef bad fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+
+  IN["stdin (0)<br/>keyboard or a file (<)"]:::io --> P["command"]:::cmd
+  P --> O["stdout (1)"]:::io
+  P --> E["stderr (2)"]:::io
+  O -- "|" --> NEXT["next command's stdin"]:::cmd
+  O -- ">  overwrite" --> F1["file"]:::file
+  O -- ">>  append" --> F2["file"]:::file
+  E -- "2> file" --> F3["error file"]:::bad
+  E -- "2>&1  (merge into stdout)" --> O
+  X["Example: awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -5<br/>each stdout feeds the next command: the top 5 most common first fields"]:::io

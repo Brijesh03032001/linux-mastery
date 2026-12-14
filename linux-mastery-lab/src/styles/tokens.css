@@ -1,0 +1,94 @@
+/* Design tokens, in the style of Linux Mint's Mint-Y theme: neutral greys, a mint-green accent,
+   flat panels. See docs/DESIGN-TOKENS.md. Text colours are AA on bg, surface, surface-2 and surface-3. */
+:root,
+:root[data-theme='light'] {
+  --scheme: light;
+  --bg: #f2f2f2;
+  --surface: #ffffff;
+  --surface-2: #f7f7f7;
+  --surface-3: #e8e8e8;
+  --line: rgb(0 0 0 / 0.11);
+  --line-strong: rgb(0 0 0 / 0.2);
+  --highlight: rgb(255 255 255 / 0.85);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 2px 10px rgb(0 0 0 / 0.045);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.06), 0 12px 32px rgb(0 0 0 / 0.1);
+  --ink: #2b2b2b;
+  --ink-muted: #505050;
+  --ink-faint: #5e5e5e;
+  /* text and links */
+  --accent: #1a6d35;
+  /* filled buttons and selected items */
+  --accent-fill: #22803f;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(53 168 84 / 0.12);
+  /* the bright mint used for decoration only (rings, bars, icons), never for small text */
+  --brand: #35a854;
+  --success: #1a6d35;
+  --success-soft: rgb(53 168 84 / 0.12);
+  --danger: #b3261e;
+  --danger-soft: rgb(179 38 30 / 0.08);
+  --info: #1a5fb4;
+  --info-soft: rgb(26 95 180 / 0.08);
+  --term-bg: #1e201e;
+  --term-ink: #d9dcd6;
+  --term-bar: #2b2b2b;
+  --wall-1: #dff0e3;
+  --wall-2: #c9e6d1;
+  --wall-3: #eef2ee;
+  --wall-4: #d7e9e9;
+
+  /* Okabe–Ito, colour-blind-safe series colours */
+  --series-1: #b26b00;
+  --series-2: #2b83ba;
+  --series-3: #00785a;
+  --series-4: #8a7d00;
+  --series-5: #0072b2;
+  --series-6: #c04f00;
+  --series-7: #a64d86;
+
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 300ms;
+}
+
+:root[data-theme='dark'] {
+  --scheme: dark;
+  --bg: #252525;
+  --surface: #2e2e2e;
+  --surface-2: #363636;
+  --surface-3: #3f3f3f;
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.17);
+  --highlight: rgb(255 255 255 / 0.04);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 10px rgb(0 0 0 / 0.2);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.35), 0 16px 40px rgb(0 0 0 / 0.35);
+  --ink: #e8e8e8;
+  --ink-muted: #b8b8b8;
+  --ink-faint: #adadad;
+  --accent: #6fcf84;
+  --accent-fill: #4cbb68;
+  --accent-ink: #0d1a10;
+  --accent-soft: rgb(111 207 132 / 0.14);
+  --brand: #4cbb68;
+  --success: #6fcf84;
+  --success-soft: rgb(111 207 132 / 0.14);
+  --danger: #ff8b80;
+  --danger-soft: rgb(255 139 128 / 0.12);
+  --info: #7fb5ff;
+  --info-soft: rgb(127 181 255 / 0.12);
+  --term-bg: #1e201e;
+  --term-ink: #d9dcd6;
+  --term-bar: #2b2b2b;
+  --wall-1: #1f3326;
+  --wall-2: #24402d;
+  --wall-3: #222622;
+  --wall-4: #1d3333;
+
+  --series-1: #e69f00;
+  --series-2: #56b4e9;
+  --series-3: #009e73;
+  --series-4: #f0e442;
+  --series-5: #0072b2;
+  --series-6: #d55e00;
+  --series-7: #cc79a7;
+}

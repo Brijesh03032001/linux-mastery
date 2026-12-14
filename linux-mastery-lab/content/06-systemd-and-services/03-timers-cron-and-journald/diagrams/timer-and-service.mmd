@@ -1,0 +1,11 @@
+flowchart TB
+  classDef t fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef s fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef j fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef w fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+
+  EN["systemctl enable --now backup.timer<br/>(you enable the TIMER)"]:::t --> T["backup.timer<br/>OnCalendar=*-*-* 02:30:00<br/>Persistent=true"]:::t
+  T -- "at 02:30, or at next boot if the<br/>machine was off (Persistent=true)" --> SV["backup.service<br/>Type=oneshot: run, then exit<br/>User=backup, ExecStart=/usr/local/bin/backup.sh"]:::s
+  SV --> J["journald<br/>journalctl -u backup.service"]:::j
+  T --> LT["systemctl list-timers<br/>shows next and last run"]:::j
+  C["cron, by comparison:<br/>a missed run while the machine is off is skipped,<br/>minimal environment, output goes to mail or is lost"]:::w

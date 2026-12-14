@@ -1,0 +1,22 @@
+flowchart TB
+  classDef prob fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef sol fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef res fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+
+  P["The situation of open source"]:::prob
+  P --> P1["Public and global: strangers collaborate in text, across cultures"]:::prob
+  P --> P2["Mostly volunteers: no employer, no HR, no contract"]:::prob
+  P --> P3["Disagreement is constant: code review is criticism"]:::prob
+  P --> P4["Contributors can simply leave"]:::prob
+
+  P1 --> C
+  P2 --> C
+  P3 --> C
+  P4 --> C
+  C["A CODE OF CONDUCT states:<br/>1. expected behaviour<br/>2. unacceptable behaviour<br/>3. scope (where and who it covers)<br/>4. how to report<br/>5. who responds and what the consequences are"]:::sol
+
+  C --> R1["Shared expectations: newcomers know what is normal"]:::res
+  C --> R2["A welcoming, more diverse contributor base"]:::res
+  C --> R3["A fair, consistent process when something goes wrong"]:::res
+  C --> R4["Protection for maintainers, who are no longer improvising"]:::res
+  C --> R5["Trust from users, companies and sponsors"]:::res

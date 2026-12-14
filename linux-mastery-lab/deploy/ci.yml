@@ -1,0 +1,49 @@
+# DRAFT, NOT ENABLED. Copy to .github/workflows/ to run checks on pull requests.
+name: Linux Mastery Lab checks (draft)
+
+on:
+  pull_request:
+    paths: ['linux-mastery-lab/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: linux-mastery-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: linux-mastery-lab/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - run: npm run privacy
+      - run: npm run budget
+      - name: End-to-end and accessibility
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test --project=desktop
+        env:
+          PW_CHANNEL: chromium
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: linux-mastery-lab/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -e '.[dev]'
+      - run: python -m pytest -q

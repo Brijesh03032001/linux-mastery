@@ -1,0 +1,19 @@
+flowchart TB
+  classDef vendor fill:#f4f4f4,stroke:#9a9a9a,color:#333
+  classDef en fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef mk fill:#fde8ef,stroke:#c2315f,color:#5c0f2a
+  classDef act fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+
+  V["/usr/lib/systemd/system/nginx.service<br/>the unit file shipped by the package"]:::vendor
+
+  W["/etc/systemd/system/multi-user.target.wants/nginx.service<br/>a symlink to the unit file"]:::en
+  W -- "points to" --> V
+  EN["systemctl enable<br/>CREATES this symlink"]:::en --> W
+  DI["systemctl disable<br/>REMOVES this symlink"]:::en -. "removes" .-> W
+
+  M["/etc/systemd/system/nginx.service<br/>a symlink to /dev/null"]:::mk
+  MK["systemctl mask<br/>CREATES this symlink"]:::mk --> M
+  UM["systemctl unmask<br/>REMOVES this symlink"]:::mk -. "removes" .-> M
+  M -- "shadows the vendor file,<br/>so systemd sees an empty unit" --> V
+
+  ST["systemctl stop<br/>touches NO files.<br/>It only stops the running process now."]:::act

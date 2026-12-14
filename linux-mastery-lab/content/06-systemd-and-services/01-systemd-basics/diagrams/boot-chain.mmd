@@ -1,0 +1,10 @@
+flowchart LR
+  classDef hw fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef kern fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef sd fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+
+  A["Firmware<br/>UEFI or BIOS"]:::hw --> B["Bootloader<br/>GRUB"]:::hw --> C["Kernel<br/>loads, starts"]:::kern --> D["initramfs<br/>early user space"]:::kern --> E["systemd<br/>PID 1"]:::sd
+  E --> F["default.target<br/>(graphical or multi-user)"]:::sd
+  F --> G1["ssh.service"]:::sd
+  F --> G2["cron.service"]:::sd
+  F --> G3["network, logging,<br/>your own services ..."]:::sd

@@ -1,0 +1,10 @@
+flowchart LR
+  classDef parent fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef child fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef note fill:#f4f4f4,stroke:#9a9a9a,color:#333
+
+  P["PARENT shell<br/>GREETING=hello  (exported)<br/>SECRET_NOTE=x  (shell variable, not exported)"]:::parent
+  P -- "fork + exec<br/>environment block is COPIED" --> C["CHILD process<br/>sees GREETING=hello<br/>does not see SECRET_NOTE"]:::child
+  C -- "child runs: GREETING=bye" --> C2["CHILD now has GREETING=bye"]:::child
+  C2 -. "nothing flows back up" .-> P2["PARENT still has<br/>GREETING=hello"]:::parent
+  N["Rule: environment variables travel DOWN from parent to child, never up or sideways."]:::note

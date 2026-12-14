@@ -1,0 +1,13 @@
+flowchart LR
+  classDef sh fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef ch fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef ok fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+  classDef note fill:#f4f4f4,stroke:#9a9a9a,color:#333
+
+  S["Your current shell<br/>has your variables and your directory"]:::sh
+  S -- "./script.sh<br/>(needs x bit, uses the shebang)" --> C1["CHILD process runs the script<br/>changes die with it"]:::ch
+  S -- "bash script.sh<br/>(needs only read)" --> C2["CHILD process runs the script<br/>changes die with it"]:::ch
+  S -- "source script.sh  or  . script.sh" --> IN["Runs INSIDE your current shell"]:::ok
+  IN --> R["cd and variable changes PERSIST"]:::ok
+  C1 --> N["A child cannot change its parent's directory or variables"]:::note
+  C2 --> N

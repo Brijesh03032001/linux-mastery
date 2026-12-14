@@ -1,0 +1,15 @@
+flowchart TB
+  classDef remote fill:#fff1dc,stroke:#d98a1f,color:#5a3600
+  classDef local fill:#e8f1ff,stroke:#3b6fd4,color:#12305e
+  classDef act fill:#e9f7ec,stroke:#2f9e57,color:#0f4a26
+
+  R["REPOSITORIES (remote, signed)<br/>archive.ubuntu.com and security.ubuntu.com<br/>components: main, universe, restricted, multiverse<br/>pockets: release, -security, -updates, -backports"]:::remote
+  S["/etc/apt/sources.list and sources.list.d/<br/>says WHERE the repositories are"]:::local
+  I["Local package INDEX<br/>/var/lib/apt/lists/<br/>the catalogue of what is available"]:::local
+  S --> U["apt update<br/>downloads fresh indexes<br/>(changes the CATALOGUE, installs nothing)"]:::act
+  R --> U --> I
+  I --> UP["apt upgrade<br/>installs newer versions of what is already installed<br/>(never removes packages)"]:::act
+  I --> IN["apt install pkg<br/>resolves dependencies, downloads the .deb files<br/>to /var/cache/apt/archives, hands them to dpkg"]:::act
+  IN --> D["dpkg<br/>unpacks files, runs maintainer scripts,<br/>records state in /var/lib/dpkg/status"]:::local
+  UP --> D
+  D --> OK["Installed software on the system"]:::act
